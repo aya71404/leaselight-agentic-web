@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "leaselight_desk",
+      "front_man": "leaselight_concierge",
+      "aliases": [
+        "leaselight_desk",
+        "leaselight_concierge"
+      ],
+      "url": "leaselight_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

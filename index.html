@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeaseLight — Open Agentic Tenant Rights &amp; Lease Light-Table</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="js/script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="hero-top">
+          <span class="badge">Open Agentic Web · MVP Spec Compliant · Zero-Server Privacy</span>
+          <a class="badge-link" href="./agent-manifest.json">agent-manifest.json</a>
+          <a class="badge-link" href="./leaselight_desk.network.json">leaselight_desk.network.json</a>
+          <a class="badge-link" href="./lib/sly-pii-guard.js">Community Tool: sly-pii-guard.js</a>
+        </div>
+        <h1>LeaseLight</h1>
+        <p class="subtitle">
+          Hold any residential lease up to the light before you sign. Deterministic browser code checks deposits, refund windows, entry notices, and late fees against published tenant statutes while <code>sly-pii-guard.js</code> scrubs personal names, emails, phones, and addresses locally in your browser.
+        </p>
+      </header>
+
+      <section class="workbench">
+        <div class="card">
+          <div class="card-head">
+            <h2>1. Lease Terms &amp; Excerpt (Zero-Key Workbench)</h2>
+            <div class="sample-pills">
+              <button type="button" class="pill-btn" data-sample="sf_overcharge">Sample: San Francisco</button>
+              <button type="button" class="pill-btn" data-sample="nyc_hstpa">Sample: NYC</button>
+              <button type="button" class="pill-btn" data-sample="london_tfa">Sample: London</button>
+            </div>
+          </div>
+
+          <form id="lease-form" class="lease-form">
+            <div class="form-grid">
+              <label>
+                Jurisdiction
+                <select id="f-jurisdiction">
+                  <option value="US-CA">California, USA (CA Civ. Code §1950.5)</option>
+                  <option value="US-NYC">New York City, USA (NY GOL §7-108)</option>
+                  <option value="US-TX">Texas, USA (TX Prop. Code Ch. 92)</option>
+                  <option value="UK-ENG">England, UK (Tenant Fees Act 2019)</option>
+                </select>
+              </label>
+              <label>
+                Monthly Rent
+                <input id="f-rent" type="number" min="1" required />
+              </label>
+              <label>
+                Security Deposit Requested
+                <input id="f-deposit" type="number" min="0" required />
+              </label>
+              <label>
+                Deposit Return Window (Days)
+                <input id="f-return-days" type="number" min="0" required />
+              </label>
+              <label>
+                Landlord Entry Notice (Hours)
+                <input id="f-entry-hours" type="number" min="0" required />
+              </label>
+              <label>
+                Late Fee Amount
+                <input id="f-late-fee" type="number" min="0" />
+              </label>
+            </div>
+
+            <label>
+              Optional Lease Clause Excerpt (PII auto-scrubbed before any AI call)
+              <textarea id="f-excerpt" rows="3"></textarea>
+            </label>
+
+            <div class="actions-row">
+              <button type="submit" class="btn-primary">Run Deterministic Statutory Audit</button>
+            </div>
+          </form>
+
+          <div class="pii-box">
+            <div class="pii-head">Browser-Local PII Firewall Preview (<code>sly-pii-guard.js</code>)</div>
+            <p id="pii-preview" class="pii-text"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Statutory Red-Flag Breakdown &amp; SHA-256 Dossier</h2>
+          <div id="audit-verdict" class="verdict-banner"></div>
+          <ul id="findings-list" class="findings-list"></ul>
+
+          <div class="seal-box">
+            <label>
+              Recipient Label (generic role only, e.g. "Property Management Office")
+              <input id="f-recipient" type="text" value="Property Management Office" />
+            </label>
+            <button type="button" id="btn-seal-dossier" class="btn-secondary">
+              Seal SHA-256 Counter-Proposal Dossier Locally
+            </button>
+          </div>
+          <div id="sealed-receipt" class="receipt-box" hidden></div>
+          <p class="legal-note">
+            Unofficial statutory screening for informational awareness only — not legal advice. Peer Open Agentic Websites can query LeaseLight&apos;s published statutory caps via its read-only action bridge without ever touching visitor lease data.
+          </p>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask LeaseLight (Open Agentic Web Multi-Agent Assistant)</h2>
+        <p>
+          Ask about California, NYC, Texas, or England tenant statutes, load sample leases, evaluate custom lease terms, or seal a confirmed SHA-256 landlord counter-proposal dossier.
+        </p>
+        <p class="assistant-note">
+          Your chat messages and anonymized workbench data go to the LLM provider you choose in ⚙ AI model settings below (hosted Otari, OpenRouter, OpenAI, or Gemini). Personal identifiers in excerpts are scrubbed locally first, and you explicitly confirm before any dossier is sealed.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. You can still use the LeaseLight workbench above directly.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

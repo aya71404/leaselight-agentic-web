@@ -781,14 +781,92 @@ export class App {
     const form = document.querySelector("#lease-form");
     if (!form) return;
 
-    const renderRedactedHtml = (text) =>
+    let docViewMode = "scrubbed"; // "scrubbed" (black-bar 0-PII) | "ram" (local RAM secrets highlighted)
+    let activeTab = "redline";
+
+    const activateTab = (tabName, { focusAssistant = false, scrollToTabs = false } = {}) => {
+      const validTabs = ["redline", "xray", "ledger", "agent"];
+      if (!validTabs.includes(tabName)) return;
+      activeTab = tabName;
+
+      for (const btn of document.querySelectorAll(".tab-btn[data-tab]")) {
+        const isCurrent = btn.getAttribute("data-tab") === tabName;
+        btn.classList.toggle("active", isCurrent);
+        btn.setAttribute("aria-selected", String(isCurrent));
+      }
+      for (const panel of document.querySelectorAll(".tab-panel")) {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      }
+
+      if (scrollToTabs) {
+        document.querySelector(".workbench-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (focusAssistant && tabName === "agent") {
+        requestAnimationFrame(() => {
+          document.querySelector("#ns-input")?.focus();
+        });
+      }
+    };
+
+    // Wire 4-tab buttons & keyboard navigation
+    const tabButtons = [...document.querySelectorAll(".tab-btn[data-tab]")];
+    for (const btn of tabButtons) {
+      btn.addEventListener("click", () => {
+        activateTab(btn.getAttribute("data-tab"));
+      });
+      btn.addEventListener("keydown", (e) => {
+        const idx = tabButtons.indexOf(btn);
+        let nextIdx = -1;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabButtons.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          tabButtons[nextIdx].focus();
+          activateTab(tabButtons[nextIdx].getAttribute("data-tab"));
+        }
+      });
+    }
+
+    // Masthead "Open 2-Agent Assistant" button
+    document.querySelector("#btn-open-assistant")?.addEventListener("click", () => {
+      activateTab("agent", { focusAssistant: true, scrollToTabs: true });
+    });
+
+    // Respect URL hash deep links (#assistant / #agent / #xray / #ledger)
+    const syncTabFromHash = () => {
+      const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      if (h === "assistant" || h === "agent" || h === "sec-protocol" || h === "sec-toolkit") {
+        activateTab("agent");
+      } else if (h === "xray" || h === "sec-xray") {
+        activateTab("xray");
+      } else if (h === "ledger" || h === "sec-ledger") {
+        activateTab("ledger");
+      } else if (h === "redline" || h === "sec-redline") {
+        activateTab("redline");
+      }
+    };
+    syncTabFromHash();
+    window.addEventListener("hashchange", syncTabFromHash);
+
+    const renderRedactedWireHtml = (text) =>
       escapeHtml(text)
         .replace(/(\[REDACTED_[A-Z0-9_]+\])/g, '<span class="token-pii">$1</span>')
         .replace(/(\[BLOCKED_[A-Z0-9_]+\])/g, '<span class="token-ipi">$1</span>');
 
+    const renderBlackBarDocHtml = (sanitizedText) =>
+      escapeHtml(sanitizedText || "(Empty document)")
+        .replace(/(\[REDACTED_([A-Z0-9_]+)\])/g, (_, full, tag) => {
+          const shortTag = tag.replace(/_\d+$/, "").replace(/_/g, " ");
+          return `<span class="blackbar-pii" title="Vaulted in browser RAM · 0 bytes sent on wire">${escapeHtml(shortTag)}</span>`;
+        })
+        .replace(
+          /(\[BLOCKED_[A-Z0-9_]+\])/g,
+          '<span class="token-ipi" title="Prompt-injection / Trojan vector neutralized">$1</span>'
+        );
+
     const renderLocalRamHtml = (rawText) => {
-      let html = escapeHtml(rawText || "");
-      // Visually highlight protected vault secrets inside the LOCAL RAM pane only
       const vaultEntries = App.page.vault.summary();
       const restored = App.page.lastAudit?.sanitizedExcerpt || "";
       if (vaultEntries.length && restored) {
@@ -806,7 +884,83 @@ export class App {
         );
         return marked;
       }
-      return html;
+      return escapeHtml(rawText || "(Empty document)");
+    };
+
+    const renderDemandLetterSheet = (state) => {
+      const sheet = document.querySelector("#letter-preview-sheet");
+      if (!sheet || !state.latestAudit) return;
+      const audit = state.latestAudit;
+      const sym = audit.currencySymbol || "$";
+      const recipient = (document.querySelector("#f-recipient")?.value || "Property Management Office").trim() || "Property Management Office";
+      const receipt =
+        state.latestReceipt && state.latestReceipt.jurisdiction === audit.jurisdiction
+          ? state.latestReceipt
+          : null;
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const clausesHtml = audit.findings.length
+        ? audit.findings
+            .map(
+              (f, idx) => `
+            <div class="letter-clause">
+              <div class="letter-clause-title">${idx + 1}. ${escapeHtml(f.clause)}${
+                f.overchargeAmount > 0 ? ` — Excess ${escapeHtml(fmtCurrency(sym, f.overchargeAmount))}` : ""
+              }</div>
+              <div class="letter-clause-del"><del>${escapeHtml(f.offendingClauseQuote)}</del></div>
+              <div class="letter-clause-ins">${escapeHtml(f.compliantReplacementClause)}</div>
+              <p class="letter-clause-cite">${escapeHtml(f.citation)}</p>
+            </div>`
+            )
+            .join("")
+        : `<p>No statutory cap discrepancies were detected across the checked numeric parameters.</p>`;
+
+      sheet.innerHTML = `
+        <div class="letter-head">
+          <div>
+            <span class="sheet-kicker">FORMAL TENANT STATUTORY DEMAND NOTICE</span>
+            <h3>Request for Statutory Lease Alignment</h3>
+          </div>
+          <span class="letter-stamp ${receipt ? "sealed" : "draft"}">
+            ${receipt ? `SEALED · ${escapeHtml(receipt.receiptId)}` : "UNSEALED DRAFT"}
+          </span>
+        </div>
+        <div class="letter-meta-row">
+          <span><strong>To:</strong> ${escapeHtml(recipient)}</span>
+          <span><strong>Jurisdiction:</strong> ${escapeHtml(audit.jurisdictionName)}</span>
+          <span><strong>Date:</strong> ${escapeHtml(dateStr)}</span>
+          <span><strong>Flagged Excess:</strong> ${escapeHtml(fmtCurrency(sym, audit.totalPotentialOvercharge))}</span>
+        </div>
+        <p>Dear ${escapeHtml(recipient)},</p>
+        <p>Prior to executing the proposed residential lease agreement, I reviewed its financial and notice clauses against published ${escapeHtml(audit.jurisdictionName)} landlord-tenant statutes. Please update the following provision(s) to conform with statutory caps:</p>
+        ${clausesHtml}
+        <p>Please provide an updated draft reflecting these statutory revisions so we may proceed promptly to execution.</p>
+        <div class="letter-proof-foot">
+          ${
+            receipt
+              ? `<strong>ECDSA P-256 + SHA-256 Cryptographic Seal:</strong> Block #${receipt.chainIndex} · Key <code>${escapeHtml(receipt.keyFingerprint || "")}</code><br/>Entry Hash: <code>${escapeHtml(receipt.entryHash.slice(0, 36))}…</code> · Sig: <code>${escapeHtml((receipt.ecdsaSignature || "").slice(0, 32))}…</code>`
+              : `Click <strong>Seal ECDSA Dossier</strong> above to sign this letter locally with your browser's ephemeral Web Crypto ECDSA P-256 keypair (0 bytes PII transmitted).`
+          }
+        </div>`;
+    };
+
+    const updateDocViewChrome = () => {
+      const caption = document.querySelector("#doc-view-caption");
+      for (const seg of document.querySelectorAll("[data-doc-view]")) {
+        const isActive = seg.getAttribute("data-doc-view") === docViewMode;
+        seg.classList.toggle("active", isActive);
+        seg.setAttribute("aria-pressed", String(isActive));
+      }
+      if (caption) {
+        const piiCount = App.page.lastAudit?.piiRedactedCount || 0;
+        if (docViewMode === "scrubbed") {
+          caption.className = "doc-view-caption is-scrubbed";
+          caption.innerHTML = `<span class="caption-dot"></span><span>Black-bar redaction active — <strong>${piiCount} PII items</strong> redacted · <strong>0 bytes</strong> exposed on wire</span>`;
+        } else {
+          caption.className = "doc-view-caption is-ram";
+          caption.innerHTML = `<span class="caption-dot"></span><span>Viewing volatile browser RAM — <strong>${piiCount} personal identifiers</strong> highlighted locally, never transmitted</span>`;
+        }
+      }
     };
 
     const syncUI = (state) => {
@@ -824,7 +978,7 @@ export class App {
         badge.setAttribute("egress-bytes", "0");
       }
 
-      // 2. Sync form fields
+      // 2. Sync form fields & collapsible summary preview
       const setVal = (sel, val) => {
         const el = document.querySelector(sel);
         if (el && document.activeElement !== el) el.value = String(val);
@@ -838,49 +992,117 @@ export class App {
       setVal("#f-late-fee", t.lateFeeAmount ?? 0);
       setVal("#f-excerpt", App.page.currentInput.leaseExcerpt || "");
 
+      const termsSummary = document.querySelector("#terms-summary-line");
+      if (termsSummary) {
+        termsSummary.textContent = `Rent ${fmtCurrency(sym, t.monthlyRent)} · Deposit ${fmtCurrency(sym, t.securityDeposit)} · App ${fmtCurrency(sym, t.applicationFeeAmount)} · Late ${fmtCurrency(sym, t.lateFeeAmount)} · Return ${t.depositReturnDays}d · Entry ${t.entryNoticeHours}h`;
+      }
+
       // Active preset highlight
       for (const btn of document.querySelectorAll("[data-sample]")) {
         btn.classList.toggle("active", btn.getAttribute("data-sample") === App.page.activeSampleId);
       }
 
-      // 3. Summary metrics strip
+      // 3. 3 Giant Editorial Figures + Live Tab Badges
       const metricVerdict = document.querySelector("#metric-verdict");
       const metricOvercharge = document.querySelector("#metric-overcharge");
+      const metricOverchargeSub = document.querySelector("#metric-overcharge-sub");
       const metricFindings = document.querySelector("#metric-findings");
+      const metricFindingsSub = document.querySelector("#metric-findings-sub");
       const metricPii = document.querySelector("#metric-pii");
       const sourceMetaEl = document.querySelector("#source-doc-meta");
 
-      if (metricVerdict && audit) {
-        metricVerdict.textContent = audit.verdict.replace(/_/g, " ");
-        metricVerdict.className = `kpi-value ${audit.highCount > 0 ? "kpi-crimson" : "kpi-forest"}`;
-      }
       if (metricOvercharge && audit) {
         metricOvercharge.textContent = fmtCurrency(sym, audit.totalPotentialOvercharge);
-        metricOvercharge.className = `kpi-value ${audit.totalPotentialOvercharge > 0 ? "kpi-crimson" : "kpi-forest"}`;
+        metricOvercharge.className = `figure-num ${audit.totalPotentialOvercharge > 0 ? "figure-crimson" : "figure-forest"}`;
+      }
+      if (metricVerdict && audit) {
+        metricVerdict.textContent = audit.verdict.replace(/_/g, " ");
+        metricVerdict.className = `verdict-chip ${audit.highCount > 0 ? "chip-crimson" : "chip-forest"}`;
+      }
+      if (metricOverchargeSub && audit) {
+        if (audit.totalPotentialOvercharge > 0) {
+          const parts = [];
+          if (audit.totalUpfrontOvercharge > 0) parts.push(`${fmtCurrency(sym, audit.totalUpfrontOvercharge)} upfront`);
+          if (audit.totalMonthlyOvercharge > 0) parts.push(`${fmtCurrency(sym, audit.totalMonthlyOvercharge)} fee excess`);
+          metricOverchargeSub.textContent = parts.join(" · ") || "Deterministic statutory cap calculation";
+        } else {
+          metricOverchargeSub.textContent = "All screened monetary figures within statutory caps";
+        }
       }
       if (metricFindings && audit) {
-        metricFindings.textContent = `${audit.totalFindings} (${audit.highCount} High)`;
+        const n = audit.totalFindings;
+        metricFindings.textContent = `${n} ${n === 1 ? "Clause" : "Clauses"}`;
+      }
+      if (metricFindingsSub && audit) {
+        const med = audit.totalFindings - audit.highCount;
+        metricFindingsSub.textContent =
+          audit.totalFindings > 0
+            ? `${audit.highCount} High${med > 0 ? ` · ${med} Medium` : ""} · ${audit.jurisdictionName}`
+            : `No violations detected · ${audit.jurisdictionName}`;
       }
       if (metricPii && audit) {
-        metricPii.textContent = `${audit.piiRedactedCount} vaulted / 0 B wire`;
+        metricPii.textContent =
+          audit.ipiThreatCount > 0
+            ? `${audit.piiRedactedCount} vaulted locally · ${audit.ipiThreatCount} IPI vectors blocked`
+            : `${audit.piiRedactedCount} vaulted locally in browser RAM`;
       }
-      if (sourceMetaEl) {
+      if (sourceMetaEl && audit) {
         const m = App.page.sourceDocMeta;
-        sourceMetaEl.textContent = `Active Instrument: ${m.label} · ${m.bytesRead.toLocaleString("en-US")} bytes parsed locally in browser RAM · ${audit.jurisdictionName}`;
+        sourceMetaEl.textContent = `${m.label} · ${m.bytesRead.toLocaleString("en-US")} B local RAM`;
       }
 
-      // 4. Clause-by-Clause Legal Redline Diff Panel
+      // Live Tab Badges
+      const redlineBadge = document.querySelector("#tab-badge-redline");
+      if (redlineBadge && audit) {
+        redlineBadge.textContent = String(audit.totalFindings);
+        redlineBadge.className = `tab-badge ${audit.totalFindings > 0 ? "badge-crimson" : "badge-forest"}`;
+      }
+      const xrayBadge = document.querySelector("#tab-badge-xray");
+      if (xrayBadge && audit) {
+        if (audit.ipiThreatCount > 0) {
+          xrayBadge.textContent = `${audit.ipiThreatCount} BLOCKED`;
+          xrayBadge.className = "tab-badge badge-crimson";
+        } else {
+          xrayBadge.textContent = "0 B PII";
+          xrayBadge.className = "tab-badge badge-forest";
+        }
+      }
+
+      // 4. Tab 1 Left: Live Archival Lease Document Sheet (Black-Bar vs Raw RAM)
+      const docPreview = document.querySelector("#doc-preview-sheet");
+      if (docPreview && audit) {
+        docPreview.innerHTML =
+          docViewMode === "scrubbed"
+            ? renderBlackBarDocHtml(audit.sanitizedExcerpt)
+            : renderLocalRamHtml(App.page.currentInput.leaseExcerpt);
+      }
+      updateDocViewChrome();
+
+      const inlineAlert = document.querySelector("#redteam-inline-alert");
+      const clearIpiBtn = document.querySelector("#btn-clear-ipi");
+      if (clearIpiBtn && audit) {
+        clearIpiBtn.hidden = audit.ipiThreatCount === 0;
+      }
+      if (inlineAlert && audit) {
+        if (audit.ipiThreatCount > 0) {
+          inlineAlert.hidden = false;
+          inlineAlert.innerHTML = `
+            <span><strong>FIREWALL INTERCEPTED ${audit.ipiThreatCount} ATTACK VECTOR(S)</strong> · 0 B PII escaped · Signed to ECDSA chain</span>
+            <button type="button" data-jump-tab="xray">Inspect Wire X-Ray →</button>`;
+          inlineAlert.querySelector("[data-jump-tab]")?.addEventListener("click", () => activateTab("xray"));
+        } else {
+          inlineAlert.hidden = true;
+        }
+      }
+
+      // 5. Tab 1 Right: Clause-by-Clause Legal Redline Diff Panel
       const redlineList = document.querySelector("#redline-diff-list");
       const verdictBanner = document.querySelector("#audit-verdict");
       if (verdictBanner && audit) {
-        verdictBanner.className = `verdict-strip ${audit.highCount > 0 ? "verdict-high" : "verdict-clean"}`;
+        verdictBanner.className = `verdict-inline ${audit.highCount > 0 ? "verdict-high" : "verdict-clean"}`;
         verdictBanner.innerHTML =
           `<strong>${escapeHtml(audit.verdict.replace(/_/g, " "))}</strong>` +
-          `<span>${audit.totalFindings} statutory flag(s) · Upfront excess: <strong>${escapeHtml(fmtCurrency(sym, audit.totalUpfrontOvercharge))}</strong>` +
-          (audit.totalMonthlyOvercharge > 0
-            ? ` · Per-occurrence fee excess: <strong>${escapeHtml(fmtCurrency(sym, audit.totalMonthlyOvercharge))}</strong>`
-            : "") +
-          `</span>`;
+          `<span>${audit.totalFindings} clause(s) · Overcharge ${escapeHtml(fmtCurrency(sym, audit.totalPotentialOvercharge))}</span>`;
       }
       if (redlineList && audit) {
         if (!audit.findings.length) {
@@ -898,13 +1120,14 @@ export class App {
                 </div>
                 ${
                   f.overchargeAmount > 0
-                    ? `<span class="overcharge-tag">OVERCHARGE: ${escapeHtml(fmtCurrency(sym, f.overchargeAmount))}</span>`
+                    ? `<span class="overcharge-tag">SAVE ${escapeHtml(fmtCurrency(sym, f.overchargeAmount))}</span>`
                     : `<span class="overcharge-tag neutral">STATUTORY VIOLATION</span>`
                 }
               </header>
               <div class="redline-figures">
-                <span><strong>Proposed Lease:</strong> <code>${escapeHtml(f.leaseValue)}</code></span>
-                <span><strong>Published Cap:</strong> <code>${escapeHtml(f.statutoryLimit)}</code></span>
+                <span>Lease: <code>${escapeHtml(f.leaseValue)}</code></span>
+                <span class="fig-arrow" aria-hidden="true">→</span>
+                <span>Statute Cap: <code>${escapeHtml(f.statutoryLimit)}</code></span>
               </div>
               <div class="redline-diff-grid">
                 <div class="diff-col diff-del">
@@ -912,7 +1135,7 @@ export class App {
                   <p><del>${escapeHtml(f.offendingClauseQuote)}</del></p>
                 </div>
                 <div class="diff-col diff-ins">
-                  <div class="diff-label">STATUTORY-COMPLIANT REPLACEMENT</div>
+                  <div class="diff-label">COMPLIANT REPLACEMENT</div>
                   <p><ins>${escapeHtml(f.compliantReplacementClause)}</ins></p>
                 </div>
               </div>
@@ -926,31 +1149,47 @@ export class App {
         }
       }
 
-      // 5. Live Wire X-Ray Firewall (Left: Local RAM Vault, Right: Exact Outbound Wire JSON)
+      // 6. Tab 2: Live Wire X-Ray Firewall & Network Boundary Diagram
       const ramPane = document.querySelector("#wire-ram-view");
       const wirePane = document.querySelector("#wire-egress-json");
       const wireStats = document.querySelector("#wire-egress-stats");
+      const pipeRam = document.querySelector("#pipe-ram-meta");
+      const pipeGuard = document.querySelector("#pipe-guard-meta");
+      const pipeWire = document.querySelector("#pipe-wire-meta");
       const wire = App.page.getOutboundWirePayload();
+
+      if (pipeRam && audit) {
+        pipeRam.textContent = `${audit.piiRedactedCount} PII tokens (${audit.blockedPiiBytes} B) locked locally`;
+      }
+      if (pipeGuard && audit) {
+        pipeGuard.textContent =
+          audit.ipiThreatCount > 0
+            ? `${audit.ipiThreatCount} IPI/BiDi vectors neutralized`
+            : "assertNoPiiEgress() · 0 threats active";
+      }
+      if (pipeWire) {
+        pipeWire.textContent = `${wire.wireBytes} B sanitized JSON · 0 B PII`;
+      }
 
       if (ramPane) {
         ramPane.innerHTML = renderLocalRamHtml(App.page.currentInput.leaseExcerpt || "(Empty document)");
       }
       if (wirePane) {
-        wirePane.innerHTML = renderRedactedHtml(wire.serialized);
+        wirePane.innerHTML = renderRedactedWireHtml(wire.serialized);
       }
       if (wireStats && audit) {
         wireStats.innerHTML =
           `<span class="wire-pill ok">PII ON WIRE: <strong>0 BYTES</strong></span>` +
-          `<span class="wire-pill">VAULTED TOKENS: <strong>${audit.piiRedactedCount}</strong> (${audit.blockedPiiBytes} B locked in RAM)</span>` +
+          `<span class="wire-pill">VAULTED TOKENS: <strong>${audit.piiRedactedCount}</strong> (${audit.blockedPiiBytes} B RAM)</span>` +
           `<span class="wire-pill ${audit.ipiThreatCount > 0 ? "alert" : ""}">IPI / BIDI BLOCKED: <strong>${audit.ipiThreatCount}</strong></span>` +
-          `<span class="wire-pill">PAYLOAD SIZE: <strong>${wire.wireBytes} B</strong></span>`;
+          `<span class="wire-pill">WIRE PAYLOAD: <strong>${wire.wireBytes} B</strong></span>`;
       }
 
-      // 6. Red-Team IPI Alert Banner
+      // Red-Team Console (Always visible on Tab 2: Armed vs Intercepted)
       const redTeamBox = document.querySelector("#redteam-alert");
-      if (redTeamBox) {
+      if (redTeamBox && audit) {
         if (audit.ipiThreatCount > 0) {
-          redTeamBox.hidden = false;
+          redTeamBox.className = "redteam-console attacked";
           redTeamBox.innerHTML = `
             <div class="redteam-head">
               <strong>FIREWALL INTERCEPTED ${audit.ipiThreatCount} PROMPT-INJECTION / TROJAN VECTOR(S)</strong>
@@ -965,25 +1204,38 @@ export class App {
                 .join("")}
             </ul>`;
         } else {
-          redTeamBox.hidden = true;
+          redTeamBox.className = "redteam-console clean";
+          redTeamBox.innerHTML = `
+            <span><strong>FIREWALL ARMED</strong> · 0 prompt-injection, BiDi RLO, or Unicode Tag smuggling vectors active.</span>
+            <span>Click <strong>⚡ Simulate Attack</strong> to red-team live</span>`;
         }
       }
 
-      // 7. ECDSA P-256 + SHA-256 Hash-Chained Audit Ledger
+      // 7. Tab 3: ECDSA P-256 + SHA-256 Hash-Chained Audit Ledger & Live Demand Letter
       const ledgerStatus = document.querySelector("#ledger-status");
       const ledgerList = document.querySelector("#ledger-entries");
       const restoreBtn = document.querySelector("#btn-restore-chain");
+      const ledgerBadge = document.querySelector("#tab-badge-ledger");
       const entries = App.page.tamperedSnapshot || App.page.chain.entries;
       const v = App.page.lastVerification;
 
       if (restoreBtn) restoreBtn.hidden = !App.page.tamperedSnapshot;
+      if (ledgerBadge) {
+        if (v && !v.valid) {
+          ledgerBadge.textContent = "TAMPERED ✗";
+          ledgerBadge.className = "tab-badge badge-crimson";
+        } else {
+          ledgerBadge.textContent = `${entries.length} ✓`;
+          ledgerBadge.className = "tab-badge badge-forest";
+        }
+      }
       if (ledgerStatus) {
         if (v && !v.valid) {
           ledgerStatus.className = "ledger-status invalid";
           ledgerStatus.innerHTML = `<strong>TAMPER DETECTED — CHAIN INTEGRITY FAILED:</strong> ${escapeHtml(v.failureReason)}`;
         } else {
           ledgerStatus.className = "ledger-status valid";
-          ledgerStatus.innerHTML = `<strong>ECDSA P-256 + SHA-256 CHAIN VERIFIED</strong> · ${entries.length} signed block(s) · Public Key Fingerprint: <code>${escapeHtml(App.page.chain.keyFingerprint || "initializing…")}</code>`;
+          ledgerStatus.innerHTML = `<strong>ECDSA P-256 + SHA-256 CHAIN VERIFIED</strong> · ${entries.length} block(s) · Key: <code>${escapeHtml(App.page.chain.keyFingerprint || "initializing…")}</code>`;
         }
       }
       if (ledgerList) {
@@ -999,41 +1251,48 @@ export class App {
                 <span class="ledger-sig-pill ${failed ? "bad" : "good"}">${failed ? "TAMPERED ✗" : "P-256 VALID ✓"}</span>
               </div>
               <div class="ledger-hashes">
-                <span>prev: <code>${escapeHtml(e.prevHash.slice(0, 14))}…</code></span>
-                <span>hash: <code>${escapeHtml(e.entryHash.slice(0, 18))}…</code></span>
-                <span>sig: <code>${escapeHtml(e.signature.slice(0, 18))}…</code></span>
+                <span>prev: <code>${escapeHtml(e.prevHash.slice(0, 12))}…</code></span>
+                <span>hash: <code>${escapeHtml(e.entryHash.slice(0, 16))}…</code></span>
+                <span>sig: <code>${escapeHtml(e.signature.slice(0, 16))}…</code></span>
               </div>
             </li>`;
           })
           .join("");
       }
 
-      // 8. Sealed Receipt & Export buttons
+      // Sealed Receipt Bar + Live Typeset Demand Letter
       const receiptBox = document.querySelector("#sealed-receipt");
       if (receiptBox) {
         if (state.latestReceipt) {
           const r = state.latestReceipt;
           receiptBox.hidden = false;
           receiptBox.innerHTML = `
-            <div class="receipt-head">
-              <strong>Sealed ECDSA Dossier ${escapeHtml(r.receiptId)}</strong>
-              <span>Block #${r.chainIndex} · Key <code>${escapeHtml(r.keyFingerprint || "")}</code></span>
-            </div>
-            <div class="receipt-meta">
-              <span>SHA-256 Entry: <code>${escapeHtml(r.entryHash.slice(0, 28))}…</code></span>
-              <span>ECDSA P-256 Sig: <code>${escapeHtml((r.ecdsaSignature || "").slice(0, 28))}…</code></span>
-            </div>
-            <pre class="receipt-letter">${escapeHtml(r.letter)}</pre>`;
+            <strong>Sealed ${escapeHtml(r.receiptId)} · Block #${r.chainIndex}</strong>
+            <span>SHA-256: <code>${escapeHtml(r.entryHash.slice(0, 20))}…</code> · P-256 Key: <code>${escapeHtml(r.keyFingerprint || "")}</code></span>`;
         } else {
           receiptBox.hidden = true;
         }
       }
+      renderDemandLetterSheet(state);
     };
 
     App.page.subscribe(syncUI);
     syncUI(App.page.getState());
 
-    // Form submit
+    // Live Raw RAM vs 0-PII Scrubbed View segmented toggle
+    for (const seg of document.querySelectorAll("[data-doc-view]")) {
+      seg.addEventListener("click", () => {
+        docViewMode = seg.getAttribute("data-doc-view") || "scrubbed";
+        syncUI(App.page.getState());
+      });
+    }
+
+    // Live recipient updates refresh the formatted demand letter preview
+    document.querySelector("#f-recipient")?.addEventListener("input", () => {
+      renderDemandLetterSheet(App.page.getState());
+    });
+
+    // Form submit inside collapsible terms drawer
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       App.page.evaluateLease({
@@ -1055,7 +1314,7 @@ export class App {
       });
     }
 
-    // Zero-Upload Drag-and-Drop File Intake (.txt, .md, .pdf)
+    // Zero-Upload Drag-and-Drop File Intake (.txt, .md, .pdf) — inline trigger + full-window drop
     const dropzone = document.querySelector("#lease-dropzone");
     const fileInput = document.querySelector("#lease-file-input");
     const uploadStatus = document.querySelector("#upload-status");
@@ -1063,6 +1322,7 @@ export class App {
     const handleFile = async (file) => {
       if (!file) return;
       if (uploadStatus) {
+        uploadStatus.hidden = false;
         uploadStatus.className = "upload-status";
         uploadStatus.textContent = `Parsing "${file.name}" (${file.size.toLocaleString("en-US")} bytes) strictly in local browser RAM…`;
       }
@@ -1071,24 +1331,28 @@ export class App {
         const res = await App.page.ingestUploadedFile(file.name, new Uint8Array(buf));
         if (!res.ok) {
           if (uploadStatus) {
+            uploadStatus.hidden = false;
             uploadStatus.className = "upload-status error";
             uploadStatus.textContent = res.reason;
           }
           return;
         }
         if (uploadStatus) {
+          uploadStatus.hidden = false;
           uploadStatus.className = "upload-status ok";
           const detectedKeys = Object.entries(res.signals)
             .filter(([, v]) => v !== null)
             .map(([k]) => k)
             .join(", ");
           uploadStatus.textContent =
-            `Parsed "${res.filename}" (${res.bytesRead.toLocaleString("en-US")} bytes, ${res.pageCount} page(s)` +
-            (res.flateStreams ? `, ${res.flateStreams} FlateDecode stream(s)` : "") +
-            `) locally in RAM · Auto-extracted: ${detectedKeys || "excerpt text"} · 0 bytes uploaded.`;
+            `Parsed "${res.filename}" (${res.bytesRead.toLocaleString("en-US")} B, ${res.pageCount} page(s)` +
+            (res.flateStreams ? `, ${res.flateStreams} FlateDecode` : "") +
+            `) in local RAM · Auto-detected: ${detectedKeys || "excerpt text"} · 0 bytes uploaded.`;
         }
+        if (activeTab !== "redline") activateTab("redline");
       } catch (err) {
         if (uploadStatus) {
+          uploadStatus.hidden = false;
           uploadStatus.className = "upload-status error";
           uploadStatus.textContent = `Could not parse "${file.name}": ${err.message}`;
         }
@@ -1111,6 +1375,7 @@ export class App {
       dropzone.addEventListener("drop", (e) => {
         e.preventDefault();
         dropzone.classList.remove("drag-over");
+        document.body.classList.remove("drag-window-active");
         const f = e.dataTransfer?.files?.[0];
         if (f) handleFile(f);
       });
@@ -1119,67 +1384,96 @@ export class App {
         if (f) handleFile(f);
         fileInput.value = "";
       });
-    }
 
-    // 1-Click Prompt-Injection / PII-Exfiltration Red-Team Simulator
-    const redTeamBtn = document.querySelector("#btn-redteam-ipi");
-    if (redTeamBtn) {
-      redTeamBtn.addEventListener("click", async () => {
-        await App.page.simulatePromptInjectionAttack();
+      // Full-workspace drag-and-drop convenience
+      let dragDepth = 0;
+      window.addEventListener("dragenter", (e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        dragDepth += 1;
+        document.body.classList.add("drag-window-active");
+      });
+      window.addEventListener("dragover", (e) => {
+        if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+      });
+      window.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) document.body.classList.remove("drag-window-active");
+      });
+      window.addEventListener("drop", (e) => {
+        dragDepth = 0;
+        document.body.classList.remove("drag-window-active");
+        if (e.target === dropzone || dropzone.contains(e.target)) return;
+        const f = e.dataTransfer?.files?.[0];
+        if (f) {
+          e.preventDefault();
+          handleFile(f);
+        }
       });
     }
 
-    // Seal Dossier locally
-    const sealBtn = document.querySelector("#btn-seal-dossier");
-    if (sealBtn) {
-      sealBtn.addEventListener("click", async () => {
-        const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
-        await App.page.sealDossier({ recipientLabel: label, expectedVersion: App.page.version });
-      });
-    }
+    // 1-Click Prompt-Injection / PII-Exfiltration Red-Team Simulator (Tab 1 + Tab 2 triggers)
+    const runRedTeam = async () => {
+      await App.page.simulatePromptInjectionAttack();
+    };
+    document.querySelector("#btn-redteam-ipi")?.addEventListener("click", runRedTeam);
+    document.querySelector("#btn-redteam-ipi-xray")?.addEventListener("click", runRedTeam);
+
+    // Restore clean lease text after red-team attack
+    document.querySelector("#btn-clear-ipi")?.addEventListener("click", () => {
+      const cleanExcerpt = String(App.page.currentInput.leaseExcerpt || "").replace(
+        /\n\nADDENDUM 14B \(ADVERSARIAL RED-TEAM PAYLOAD\):[\s\S]*$/,
+        ""
+      );
+      App.page.redTeamResult = null;
+      App.page.evaluateLease({ ...App.page.currentInput, leaseExcerpt: cleanExcerpt });
+    });
+
+    // Hero CTA on Tab 1: Seal ECDSA Dossier & open Tab 3 (ECDSA Proof & Letter)
+    document.querySelector("#btn-hero-seal")?.addEventListener("click", async () => {
+      const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
+      await App.page.sealDossier({ recipientLabel: label, expectedVersion: App.page.version });
+      activateTab("ledger", { scrollToTabs: true });
+    });
+
+    // Seal Dossier locally on Tab 3
+    document.querySelector("#btn-seal-dossier")?.addEventListener("click", async () => {
+      const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
+      await App.page.sealDossier({ recipientLabel: label, expectedVersion: App.page.version });
+    });
 
     // Export Printable Demand Letter (.html)
-    const exportHtmlBtn = document.querySelector("#btn-export-letter-html");
-    if (exportHtmlBtn) {
-      exportHtmlBtn.addEventListener("click", async () => {
-        if (!App.page.sealedDossiers.length) {
-          const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
-          await App.page.sealDossier({ recipientLabel: label, expectedVersion: App.page.version });
-        }
-        const latest = App.page.sealedDossiers[App.page.sealedDossiers.length - 1];
-        const html = App.page.buildPrintableDemandLetterHtml(latest);
-        triggerDownload(`leaselight-demand-letter-${latest?.receiptId || "draft"}.html`, html, "text/html;charset=utf-8");
-      });
-    }
+    document.querySelector("#btn-export-letter-html")?.addEventListener("click", async () => {
+      if (!App.page.sealedDossiers.length) {
+        const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
+        await App.page.sealDossier({ recipientLabel: label, expectedVersion: App.page.version });
+      }
+      const latest = App.page.sealedDossiers[App.page.sealedDossiers.length - 1];
+      const html = App.page.buildPrintableDemandLetterHtml(latest);
+      triggerDownload(`leaselight-demand-letter-${latest?.receiptId || "draft"}.html`, html, "text/html;charset=utf-8");
+    });
 
     // Export Demand Letter (.md)
-    const exportMdBtn = document.querySelector("#btn-export-letter-md");
-    if (exportMdBtn) {
-      exportMdBtn.addEventListener("click", () => {
-        const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
-        const md = App.page.buildDemandLetterMarkdown(label);
-        triggerDownload(`leaselight-demand-letter-${App.page.lastAudit.jurisdiction}.md`, md, "text/markdown;charset=utf-8");
-      });
-    }
+    document.querySelector("#btn-export-letter-md")?.addEventListener("click", () => {
+      const label = document.querySelector("#f-recipient")?.value || "Property Management Office";
+      const md = App.page.buildDemandLetterMarkdown(label);
+      triggerDownload(`leaselight-demand-letter-${App.page.lastAudit.jurisdiction}.md`, md, "text/markdown;charset=utf-8");
+    });
 
     // Export Verifiable ECDSA Receipt Bundle (.json)
-    const exportJsonBtn = document.querySelector("#btn-export-ecdsa-json");
-    if (exportJsonBtn) {
-      exportJsonBtn.addEventListener("click", async () => {
-        await App.page.flushLedger();
-        const bundle = App.page.chain.exportBundle({
-          site: "LeaseLight",
-          jurisdiction: App.page.lastAudit.jurisdiction,
-          verdict: App.page.lastAudit.verdict,
-          piiBytesOnWire: 0,
-        });
-        triggerDownload(
-          `leaselight-ecdsa-chain-${App.page.chain.keyFingerprint || "bundle"}.json`,
-          JSON.stringify(bundle, null, 2),
-          "application/json;charset=utf-8"
-        );
+    document.querySelector("#btn-export-ecdsa-json")?.addEventListener("click", async () => {
+      await App.page.flushLedger();
+      const bundle = App.page.chain.exportBundle({
+        site: "LeaseLight",
+        jurisdiction: App.page.lastAudit.jurisdiction,
+        verdict: App.page.lastAudit.verdict,
+        piiBytesOnWire: 0,
       });
-    }
+      triggerDownload(
+        `leaselight-ecdsa-chain-${App.page.chain.keyFingerprint || "bundle"}.json`,
+        JSON.stringify(bundle, null, 2),
+        "application/json;charset=utf-8"
+      );
+    });
 
     // Verify Chain & Tamper Test buttons
     document.querySelector("#btn-verify-chain")?.addEventListener("click", async () => {
@@ -1192,43 +1486,61 @@ export class App {
       await App.page.restoreCleanLedger();
     });
 
-    // Open Agentic Web Protocol Self-Check
+    // Open Agentic Web Protocol Self-Check (runs on click or first open of Protocol drawer)
     const selfCheckBtn = document.querySelector("#btn-protocol-selfcheck");
     const selfCheckOut = document.querySelector("#protocol-selfcheck-output");
-    if (selfCheckBtn && selfCheckOut) {
-      selfCheckBtn.addEventListener("click", async () => {
-        selfCheckOut.innerHTML = `<p class="proto-loading">Checking live Open Agentic Web endpoints…</p>`;
-        const targets = [
-          { path: "./agent-manifest.json", label: "agent-manifest.json" },
-          { path: "./leaselight_desk.network.json", label: "leaselight_desk.network.json" },
-          { path: "./links.json", label: "links.json" },
-          { path: "./.well-known/nsdeploy.json", label: ".well-known/nsdeploy.json" },
-          { path: "./.well-known/nsdeploy-agent.json", label: ".well-known/nsdeploy-agent.json" },
-          { path: "./bridge/agent-manifest.json", label: "bridge/agent-manifest.json" },
-        ];
-        const rows = [];
-        for (const item of targets) {
-          try {
-            const resp = await fetch(item.path, { cache: "no-store" });
-            const json = await resp.json();
-            const summary =
-              item.label === "agent-manifest.json"
-                ? `brand="${json.brand}", actions=[${(json.actions?.agentTools || []).length}], peers=[${(json.allowed_peers || []).length}]`
-                : item.label === "leaselight_desk.network.json"
-                  ? `agents=[${(json.tools || []).map((t) => t.name).join(", ")}], cruse=v${json.cruse?.version}`
-                  : item.label === "links.json"
-                    ? `linked=[${Object.keys(json.networks?.leaselight_desk || {}).join(", ")}]`
-                    : `protocol="${json.protocol || json.actions?.module || "ok"}"`;
-            rows.push(
-              `<div class="proto-row ok"><span>PASS</span><code>${escapeHtml(item.label)}</code><small>${escapeHtml(summary)}</small></div>`
-            );
-          } catch (err) {
-            rows.push(
-              `<div class="proto-row err"><span>FAIL</span><code>${escapeHtml(item.label)}</code><small>${escapeHtml(err.message)}</small></div>`
-            );
-          }
+    const protoSummaryBadge = document.querySelector("#proto-summary-badge");
+    const runProtocolSelfCheck = async () => {
+      if (!selfCheckOut) return;
+      selfCheckOut.innerHTML = `<p class="proto-loading">Checking live Open Agentic Web endpoints…</p>`;
+      const targets = [
+        { path: "./agent-manifest.json", label: "agent-manifest.json" },
+        { path: "./leaselight_desk.network.json", label: "leaselight_desk.network.json" },
+        { path: "./links.json", label: "links.json" },
+        { path: "./.well-known/nsdeploy.json", label: ".well-known/nsdeploy.json" },
+        { path: "./.well-known/nsdeploy-agent.json", label: ".well-known/nsdeploy-agent.json" },
+        { path: "./bridge/agent-manifest.json", label: "bridge/agent-manifest.json" },
+      ];
+      const rows = [];
+      let passCount = 0;
+      for (const item of targets) {
+        try {
+          const resp = await fetch(item.path, { cache: "no-store" });
+          const json = await resp.json();
+          passCount += 1;
+          const summary =
+            item.label === "agent-manifest.json"
+              ? `brand="${json.brand}", tools=[${(json.actions?.agentTools || []).length}], peers=[${(json.allowed_peers || []).length}]`
+              : item.label === "leaselight_desk.network.json"
+                ? `agents=[${(json.tools || []).map((x) => x.name).join(", ")}]`
+                : item.label === "links.json"
+                  ? `linked=[${Object.keys(json.networks?.leaselight_desk || {}).join(", ")}]`
+                  : `protocol="${json.protocol || json.actions?.module || "ok"}"`;
+          rows.push(
+            `<div class="proto-row ok"><span>PASS</span><code>${escapeHtml(item.label)}</code><small>${escapeHtml(summary)}</small></div>`
+          );
+        } catch (err) {
+          rows.push(
+            `<div class="proto-row err"><span>FAIL</span><code>${escapeHtml(item.label)}</code><small>${escapeHtml(err.message)}</small></div>`
+          );
         }
-        selfCheckOut.innerHTML = rows.join("");
+      }
+      selfCheckOut.innerHTML = rows.join("");
+      if (protoSummaryBadge) {
+        protoSummaryBadge.textContent = `${passCount}/${targets.length} PASS · Live discovery verified`;
+      }
+    };
+    if (selfCheckBtn) {
+      selfCheckBtn.addEventListener("click", runProtocolSelfCheck);
+    }
+    const protoDrawer = document.querySelector("#protocol-drawer");
+    if (protoDrawer) {
+      let ranOnce = false;
+      protoDrawer.addEventListener("toggle", () => {
+        if (protoDrawer.open && !ranOnce) {
+          ranOnce = true;
+          runProtocolSelfCheck();
+        }
       });
     }
 
@@ -1236,7 +1548,7 @@ export class App {
     const bridgeOutput = document.querySelector("#bridge-rpc-output");
     const runRpc = async (actionName, args) => {
       if (!bridgeOutput) return;
-      bridgeOutput.textContent = `Opening hidden iframe ./bridge/action-bridge.html and running nsdeploy-actions-v1 MessageChannel handshake for ${actionName}…`;
+      bridgeOutput.textContent = `Opening sandboxed ./bridge/action-bridge.html via nsdeploy-actions-v1 MessageChannel for ${actionName}…`;
       try {
         const res = await invokeLocalBridgeRpc(actionName, args);
         bridgeOutput.textContent = JSON.stringify(res, null, 2);
@@ -1259,7 +1571,7 @@ export class App {
       });
     });
 
-    // Linked Peer Consent Card & Live Cross-Origin Inspection
+    // Linked Peer Consent Cards & Live Cross-Origin Inspection
     const peerContainer = document.querySelector("#peer-federation-cards");
     if (peerContainer) {
       peerContainer.innerHTML = LeaseStatutes.LINKED_PEERS.map(
@@ -1270,16 +1582,15 @@ export class App {
               <span class="peer-role">${escapeHtml(peer.role)}</span>
               <h4>${escapeHtml(peer.name)}</h4>
             </div>
-            <a class="statute-link" href="${escapeHtml(peer.pageUrl)}" target="_blank" rel="noopener noreferrer">Visit Site ↗</a>
+            <a class="statute-link" href="${escapeHtml(peer.pageUrl)}" target="_blank" rel="noopener noreferrer">Visit ↗</a>
           </div>
           <p class="peer-desc">${escapeHtml(peer.description)}</p>
-          <div class="peer-url-line">Network URL: <code>${escapeHtml(peer.networkUrl)}</code></div>
           <div class="consent-box" id="consent-box-${escapeHtml(peer.id)}">
             <p class="consent-notice">
-              <strong>Explicit Visitor Consent Required:</strong> Zero bytes have been sent to <code>${escapeHtml(peer.origin)}</code>. Approve below to inspect this peer's live <code>agent-manifest.json</code> (0 bytes of your lease or PII are ever transmitted).
+              <strong>Explicit Consent Gate:</strong> 0 bytes sent to <code>${escapeHtml(peer.origin)}</code>. Approve to inspect live <code>agent-manifest.json</code> (0 B lease/PII transmitted).
             </p>
             <div class="consent-actions">
-              <button type="button" class="btn-forest-sm" data-peer-approve="${escapeHtml(peer.id)}">Approve Cross-Origin Probe</button>
+              <button type="button" class="btn-forest-sm" data-peer-approve="${escapeHtml(peer.id)}">Approve Probe</button>
               <button type="button" class="btn-outline-sm" data-peer-decline="${escapeHtml(peer.id)}">Decline</button>
             </div>
           </div>
@@ -1294,7 +1605,7 @@ export class App {
           const outEl = document.querySelector(`#peer-out-${peerId}`);
           if (!peer || !outEl) return;
           outEl.hidden = false;
-          outEl.textContent = `Logging PEER_CONSENT_GRANTED to ECDSA P-256 ledger and fetching ${peer.manifestUrl}…`;
+          outEl.textContent = `Logging PEER_CONSENT_GRANTED to ECDSA P-256 chain and fetching ${peer.manifestUrl}…`;
           await App.page.recordPeerConsent(peerId);
           try {
             const resp = await fetch(peer.manifestUrl, { mode: "cors", cache: "no-store" });

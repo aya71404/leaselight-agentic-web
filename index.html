@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LeaseLight — Statutory Lease Redline Desk &amp; Browser-Local Privacy Firewall</title>
+    <title>LeaseLight — Statutory Lease Redline &amp; Zero-PII Open Agentic Desk</title>
     <meta
       name="description"
-      content="Zero-server Open Agentic Website that audits residential leases locally in browser RAM (.pdf, .txt, .md) against CA, NYC, TX, and UK statutory caps with PII/IPI egress firewalls, clause redlines, and ECDSA P-256 receipts."
+      content="Zero-upload residential lease redline desk and Open Agentic Web privacy firewall. Audits .pdf/.txt leases locally in browser RAM across CA, NYC, TX, and England with 0-byte PII egress and ECDSA P-256 receipts."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -19,20 +19,14 @@
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <div class="broadsheet">
-      <!-- BROADSHEET LEGAL MASTHEAD -->
+    <div id="broadsheet-root" class="broadsheet">
+      <!-- 1. CRISP BROADSHEET MASTHEAD (~96px) -->
       <header class="masthead">
-        <div class="dateline-bar">
-          <div class="dateline-meta">
-            <span>OPEN AGENTIC WEB EDITION</span>
-            <span class="dot-sep" aria-hidden="true">·</span>
-            <span>ZERO-SERVER BROWSER EXECUTION</span>
-            <span class="dot-sep" aria-hidden="true">·</span>
-            <a href="./agent-manifest.json">agent-manifest.json</a>
-            <a href="./leaselight_desk.network.json">network.json</a>
-            <a href="./links.json">links.json</a>
-            <a href="./bridge/bridge-actions.js">bridge-actions.js</a>
-          </div>
+        <div class="masthead-left">
+          <h1>LeaseLight</h1>
+          <p class="masthead-sub">Zero-upload lease redline &amp; zero-PII Open Agentic Web desk</p>
+        </div>
+        <div class="masthead-right">
           <leaselight-privacy-badge
             id="masthead-privacy-badge"
             pii-blocked="0"
@@ -41,377 +35,564 @@
             chain-valid="true"
             egress-bytes="0"
           ></leaselight-privacy-badge>
+          <button type="button" id="btn-open-assistant" class="btn-forest-cta">
+            <span class="cta-dot" aria-hidden="true"></span>
+            Open 2-Agent Assistant
+          </button>
         </div>
-
-        <div class="masthead-title-row">
-          <div class="masthead-brand">
-            <span class="edition-kicker">STATUTORY REDLINE DESK &amp; PRIVACY LIGHT-TABLE</span>
-            <h1>LeaseLight</h1>
-            <p class="deck">
-              Hold any residential lease up to the light <em>before</em> you sign. Deterministic browser code extracts PDF/text leases strictly in local RAM, computes statutory overcharges across California, NYC, Texas, and England, intercepts indirect prompt-injection attacks, and seals ECDSA P-256 negotiation dossiers with <strong>0 bytes of PII</strong> ever crossing the wire.
-            </p>
-          </div>
-          <aside class="masthead-boundary-box" aria-label="Browser privacy boundary summary">
-            <div class="boundary-kicker">NETWORK BOUNDARY GUARANTEE</div>
-            <dl class="boundary-list">
-              <div><dt>File Parsing</dt><dd>100% Local RAM (.pdf / .txt / .md)</dd></div>
-              <div><dt>PII Vault</dt><dd>sly-pii-guard.js (0 B Egress)</dd></div>
-              <div><dt>Statutory Math</dt><dd>Pure Deterministic Code (No LLM Guess)</dd></div>
-              <div><dt>Audit Trail</dt><dd>Web Crypto ECDSA P-256 + SHA-256</dd></div>
-            </dl>
-          </aside>
-        </div>
-
-        <nav class="section-nav" aria-label="Workbench sections">
-          <a href="#sec-redline">I. Intake &amp; Redlines</a>
-          <a href="#sec-xray">II. Wire X-Ray &amp; IPI</a>
-          <a href="#sec-ledger">III. ECDSA Ledger</a>
-          <a href="#sec-protocol">IV. Protocol &amp; Bridge</a>
-          <a href="#sec-toolkit">V. Toolkit</a>
-          <a href="#assistant">VI. Neuro SAN Agent</a>
-        </nav>
       </header>
 
-      <!-- EXECUTIVE KPI LEDGER STRIP -->
-      <section class="kpi-strip" aria-label="Live audit summary">
-        <div class="kpi-cell">
-          <span class="kpi-label">STATUTORY VERDICT</span>
-          <span id="metric-verdict" class="kpi-value kpi-crimson">STATUTORY RED FLAGS</span>
+      <!-- 2. COMMANDING SINGLE-SCREEN EXECUTIVE STRIP -->
+      <section class="exec-strip" aria-label="Jurisdiction selector, local file intake, and live audit metrics">
+        <!-- Row A: Presets + Inline Dropzone -->
+        <div class="control-rail">
+          <div class="preset-bar" role="group" aria-label="Jurisdiction lease presets">
+            <button type="button" class="preset-btn active" data-sample="sf_overcharge">
+              San Francisco <span class="preset-code">CA AB 12</span>
+            </button>
+            <button type="button" class="preset-btn" data-sample="nyc_hstpa">
+              Brooklyn <span class="preset-code">NYC HSTPA</span>
+            </button>
+            <button type="button" class="preset-btn" data-sample="tx_austin">
+              Austin <span class="preset-code">TX §92</span>
+            </button>
+            <button type="button" class="preset-btn" data-sample="london_tfa">
+              London <span class="preset-code">UK TFA</span>
+            </button>
+          </div>
+
+          <div
+            id="lease-dropzone"
+            class="dropzone-inline"
+            role="button"
+            tabindex="0"
+            aria-label="Drop a PDF, TXT, or MD lease file to parse locally in browser RAM"
+          >
+            <input
+              id="lease-file-input"
+              type="file"
+              accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
+              hidden
+            />
+            <span class="drop-icon" aria-hidden="true">↑</span>
+            <span class="drop-label">Drop <code>.pdf</code> / <code>.txt</code> Lease</span>
+            <span class="drop-hint">Local RAM · 0 Upload</span>
+          </div>
         </div>
-        <div class="kpi-cell">
-          <span class="kpi-label">POTENTIAL OVERCHARGE</span>
-          <span id="metric-overcharge" class="kpi-value kpi-crimson">$0</span>
-        </div>
-        <div class="kpi-cell">
-          <span class="kpi-label">CLAUSES FLAGGED</span>
-          <span id="metric-findings" class="kpi-value">0</span>
-        </div>
-        <div class="kpi-cell">
-          <span class="kpi-label">EGRESS PRIVACY FIREWALL</span>
-          <span id="metric-pii" class="kpi-value kpi-forest">0 vaulted / 0 B wire</span>
+
+        <div id="upload-status" class="upload-status" role="status" hidden></div>
+
+        <!-- Row B: 3 Giant Unmistakable Editorial Figures -->
+        <div class="hero-figures" aria-label="Live statutory audit figures">
+          <div class="figure-cell">
+            <div class="figure-top">
+              <span id="metric-overcharge" class="figure-num figure-crimson">$0</span>
+              <span id="metric-verdict" class="verdict-chip chip-crimson">STATUTORY RED FLAGS</span>
+            </div>
+            <div class="figure-caption">
+              <strong>Statutory Overcharge Detected</strong>
+              <span id="metric-overcharge-sub" class="figure-sub">Deterministic code · zero LLM estimation</span>
+            </div>
+          </div>
+
+          <div class="figure-cell">
+            <div class="figure-top">
+              <span id="metric-findings" class="figure-num">0 Clauses</span>
+            </div>
+            <div class="figure-caption">
+              <strong>Flagged Illegal / Unenforceable</strong>
+              <span id="metric-findings-sub" class="figure-sub">Matched against published tenant statutes</span>
+            </div>
+          </div>
+
+          <div class="figure-cell">
+            <div class="figure-top">
+              <span id="metric-pii-bytes" class="figure-num figure-forest">0 Bytes</span>
+            </div>
+            <div class="figure-caption">
+              <strong>PII Crossing LLM Wire</strong>
+              <span id="metric-pii" class="figure-sub">0 vaulted locally in browser RAM</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- SECTION I: ZERO-UPLOAD INTAKE & CLAUSE-BY-CLAUSE REDLINE DIFF -->
-      <section id="sec-redline" class="broadsheet-section">
-        <div class="section-head">
-          <div>
-            <span class="section-num">SECTION I · DETERMINISTIC STATUTORY AUDIT</span>
-            <h2>Zero-Upload Lease Intake &amp; Clause-by-Clause Legal Redline</h2>
-          </div>
-          <div class="preset-bar" role="group" aria-label="Multi-jurisdiction sample leases">
-            <span class="preset-label">Jurisdiction Presets:</span>
-            <button type="button" class="preset-btn active" data-sample="sf_overcharge">San Francisco (CA AB 12)</button>
-            <button type="button" class="preset-btn" data-sample="nyc_hstpa">Brooklyn (NYC HSTPA)</button>
-            <button type="button" class="preset-btn" data-sample="tx_austin">Austin (TX Prop. Code)</button>
-            <button type="button" class="preset-btn" data-sample="london_tfa">London (UK TFA 2019)</button>
-          </div>
-        </div>
+      <!-- 3. CLEAN 4-TAB FOCUSED WORKBENCH -->
+      <nav class="workbench-tabs" role="tablist" aria-label="LeaseLight workspace views">
+        <button
+          type="button"
+          class="tab-btn active"
+          role="tab"
+          id="tab-btn-redline"
+          data-tab="redline"
+          aria-selected="true"
+          aria-controls="panel-redline"
+        >
+          <span>Legal Redline</span>
+          <span id="tab-badge-redline" class="tab-badge badge-crimson">0</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-xray"
+          data-tab="xray"
+          aria-selected="false"
+          aria-controls="panel-xray"
+        >
+          <span>Wire X-Ray &amp; Firewall</span>
+          <span id="tab-badge-xray" class="tab-badge badge-forest">0 B PII</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-ledger"
+          data-tab="ledger"
+          aria-selected="false"
+          aria-controls="panel-ledger"
+        >
+          <span>ECDSA Proof &amp; Letter</span>
+          <span id="tab-badge-ledger" class="tab-badge badge-forest">1 ✓</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-agent"
+          data-tab="agent"
+          aria-selected="false"
+          aria-controls="panel-agent"
+        >
+          <span>Neuro SAN Agent &amp; Open Web</span>
+          <span id="tab-badge-agent" class="tab-badge">2 Agents</span>
+        </button>
+      </nav>
 
-        <!-- Client-Side Zero-Upload Dropzone -->
-        <div class="intake-bar">
-          <div id="lease-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Drop a PDF, TXT, or MD lease file to parse locally in browser RAM">
-            <input id="lease-file-input" type="file" accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" hidden />
-            <div class="dropzone-main">
-              <strong>Drop any residential lease here (<code>.pdf</code>, <code>.txt</code>, or <code>.md</code>) — or click to browse</strong>
-              <span>Parsed 100% locally in browser RAM via zero-dependency FlateDecode PDF extractor. Auto-detects jurisdiction, rent, deposit, fees &amp; deadlines. Zero upload.</span>
+      <!-- ================================================================
+           TAB 1: LEGAL REDLINE (DEFAULT HERO VIEW)
+           ================================================================ -->
+      <section
+        id="panel-redline"
+        class="tab-panel active"
+        role="tabpanel"
+        aria-labelledby="tab-btn-redline"
+      >
+        <div class="desk-grid desk-redline">
+          <!-- LEFT COLUMN (46%): Archival Lease Document Sheet -->
+          <div class="doc-column">
+            <div class="sheet-card">
+              <div class="sheet-toolbar">
+                <div class="sheet-meta-wrap">
+                  <span class="sheet-kicker">SOURCE INSTRUMENT</span>
+                  <div id="source-doc-meta" class="source-meta">Loading sample instrument…</div>
+                </div>
+
+                <div class="view-toggle" role="group" aria-label="Document redaction view">
+                  <button
+                    type="button"
+                    class="toggle-seg"
+                    id="btn-view-ram"
+                    data-doc-view="ram"
+                    aria-pressed="false"
+                  >
+                    Raw Local RAM
+                  </button>
+                  <button
+                    type="button"
+                    class="toggle-seg active"
+                    id="btn-view-scrubbed"
+                    data-doc-view="scrubbed"
+                    aria-pressed="true"
+                  >
+                    0-PII Scrubbed View
+                  </button>
+                </div>
+              </div>
+
+              <div id="doc-view-caption" class="doc-view-caption is-scrubbed">
+                <span class="caption-dot"></span>
+                <span>Black-bar redaction active — <strong>0 bytes of PII</strong> exposed to any model or peer</span>
+              </div>
+
+              <!-- Live Archival Document Preview -->
+              <div id="doc-preview-sheet" class="archival-doc" aria-live="polite"></div>
+
+              <!-- Inline IPI Intercept Notice (visible only when red-team attack is active) -->
+              <div id="redteam-inline-alert" class="inline-attack-banner" role="alert" hidden></div>
+
+              <div class="sheet-actions">
+                <button type="button" id="btn-redteam-ipi" class="btn-crimson-action">
+                  ⚡ Simulate Prompt-Injection Attack
+                </button>
+                <button type="button" id="btn-clear-ipi" class="btn-ghost-sm" hidden>
+                  Restore Clean Lease
+                </button>
+              </div>
             </div>
-            <span class="dropzone-cta">Select Local File</span>
-          </div>
-          <div id="upload-status" class="upload-status" role="status"></div>
-          <div id="source-doc-meta" class="source-meta"></div>
-        </div>
 
-        <div class="two-col-desk">
-          <!-- Left: Numeric Statutory Parameter Form -->
-          <div class="desk-panel">
-            <h3 class="panel-title">Lease Financial &amp; Notice Terms</h3>
-            <p class="panel-sub">Edit any figure or paste clauses below; deterministic code recomputes every cap and redline instantaneously.</p>
+            <!-- Collapsible Manual Terms Override Drawer -->
+            <details id="terms-drawer" class="editorial-drawer">
+              <summary class="drawer-summary">
+                <div class="drawer-title-group">
+                  <span class="drawer-title">Edit Financial Terms &amp; Lease Excerpt</span>
+                  <span id="terms-summary-line" class="drawer-preview"></span>
+                </div>
+                <span class="drawer-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="drawer-body">
+                <form id="lease-form" class="lease-form">
+                  <div class="form-grid">
+                    <label class="span-2">
+                      Governing Jurisdiction
+                      <select id="f-jurisdiction">
+                        <option value="US-CA">California, USA — CA Civ. Code § 1950.5 (AB 12, 2024)</option>
+                        <option value="US-NYC">New York City, USA — NY GOL § 7-108 &amp; RPL § 238-a (HSTPA)</option>
+                        <option value="US-TX">Texas, USA — TX Prop. Code Ch. 92 (§ 92.104 / § 92.019)</option>
+                        <option value="UK-ENG">England, UK — Tenant Fees Act 2019 &amp; Housing Act 2004</option>
+                      </select>
+                    </label>
+                    <label>
+                      Monthly Rent
+                      <input id="f-rent" type="number" min="1" step="any" required />
+                    </label>
+                    <label>
+                      Security Deposit Requested
+                      <input id="f-deposit" type="number" min="0" step="any" required />
+                    </label>
+                    <label>
+                      Application / Admin Fee
+                      <input id="f-app-fee" type="number" min="0" step="any" value="0" />
+                    </label>
+                    <label>
+                      Late / Default Fee
+                      <input id="f-late-fee" type="number" min="0" step="any" />
+                    </label>
+                    <label>
+                      Deposit Return Window (Days)
+                      <input id="f-return-days" type="number" min="0" required />
+                    </label>
+                    <label>
+                      Landlord Entry Notice (Hours)
+                      <input id="f-entry-hours" type="number" min="0" required />
+                    </label>
+                  </div>
 
-            <form id="lease-form" class="lease-form">
-              <div class="form-grid">
-                <label class="span-2">
-                  Governing Jurisdiction
-                  <select id="f-jurisdiction">
-                    <option value="US-CA">California, USA — CA Civ. Code § 1950.5 (AB 12, 2024)</option>
-                    <option value="US-NYC">New York City, USA — NY GOL § 7-108 &amp; RPL § 238-a (HSTPA)</option>
-                    <option value="US-TX">Texas, USA — TX Prop. Code Ch. 92 (§ 92.104 / § 92.019)</option>
-                    <option value="UK-ENG">England, UK — Tenant Fees Act 2019 &amp; Housing Act 2004</option>
-                  </select>
-                </label>
-                <label>
-                  Monthly Rent
-                  <input id="f-rent" type="number" min="1" step="any" required />
-                </label>
-                <label>
-                  Security Deposit Requested
-                  <input id="f-deposit" type="number" min="0" step="any" required />
-                </label>
-                <label>
-                  Application / Admin Fee
-                  <input id="f-app-fee" type="number" min="0" step="any" value="0" />
-                </label>
-                <label>
-                  Late / Default Fee
-                  <input id="f-late-fee" type="number" min="0" step="any" />
-                </label>
-                <label>
-                  Deposit Return Window (Days)
-                  <input id="f-return-days" type="number" min="0" required />
-                </label>
-                <label>
-                  Landlord Entry Notice (Hours)
-                  <input id="f-entry-hours" type="number" min="0" required />
-                </label>
+                  <label>
+                    Lease Clause Excerpt (PII Vaulted &amp; IPI Neutralized Live in Local RAM)
+                    <textarea id="f-excerpt" rows="5"></textarea>
+                  </label>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn-ink">Recompute Statutory Redlines</button>
+                  </div>
+                </form>
               </div>
-
-              <label>
-                Lease Clause Excerpt (PII Vaulted &amp; IPI Neutralized Live in Local RAM)
-                <textarea id="f-excerpt" rows="6"></textarea>
-              </label>
-
-              <div class="form-actions">
-                <button type="submit" class="btn-ink">Run Deterministic Statutory Audit</button>
-              </div>
-            </form>
+            </details>
           </div>
 
-          <!-- Right: Clause-by-Clause Legal Redline Diff Panel -->
-          <div class="desk-panel">
-            <h3 class="panel-title">Clause-by-Clause Legal Redline Diff</h3>
-            <p class="panel-sub">Offending lease language struck in crimson (<del class="inline-del-sample">strike</del>) paired with statutory replacement language in notary forest (<ins class="inline-ins-sample">insert</ins>).</p>
-            <div id="audit-verdict" class="verdict-strip"></div>
+          <!-- RIGHT COLUMN (54%): Clause-by-Clause Legal Redline Diff -->
+          <div class="redline-column">
+            <div class="redline-header-bar">
+              <div id="audit-verdict" class="verdict-inline"></div>
+              <button type="button" id="btn-hero-seal" class="btn-ink-primary">
+                Seal ECDSA Dossier &amp; Export Demand Letter →
+              </button>
+            </div>
             <div id="redline-diff-list" class="redline-list"></div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION II: LIVE WIRE X-RAY FIREWALL & PROMPT-INJECTION RED-TEAM SIMULATOR -->
-      <section id="sec-xray" class="broadsheet-section">
-        <div class="section-head">
-          <div>
-            <span class="section-num">SECTION II · ACTIVE NETWORK-BOUNDARY EGRESS FIREWALL</span>
-            <h2>Live Wire X-Ray Light-Table &amp; Prompt-Injection Red-Team Simulator</h2>
+      <!-- ================================================================
+           TAB 2: WIRE X-RAY & FIREWALL
+           ================================================================ -->
+      <section
+        id="panel-xray"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-xray"
+      >
+        <!-- Visual Network Boundary Pipeline Diagram -->
+        <div class="boundary-diagram" aria-label="Browser-local privacy boundary flow">
+          <div class="pipe-node node-ram">
+            <span class="pipe-step">01 · LOCAL BROWSER RAM</span>
+            <strong>Volatile PII Vault</strong>
+            <span id="pipe-ram-meta" class="pipe-meta">0 tokens locked locally</span>
           </div>
-          <div class="redteam-controls">
-            <button type="button" id="btn-redteam-ipi" class="btn-crimson">
-              Simulate Malicious Lease Prompt-Injection Attack
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-node node-guard">
+            <span class="pipe-step">02 · SLY-PII-GUARD FIREWALL</span>
+            <strong>PII Scrub + IPI / BiDi Filter</strong>
+            <span id="pipe-guard-meta" class="pipe-meta">assertNoPiiEgress() verified</span>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-node node-wire">
+            <span class="pipe-step">03 · OUTBOUND WIRE PAYLOAD</span>
+            <strong>0 Bytes PII Authorized</strong>
+            <span id="pipe-wire-meta" class="pipe-meta">Safe for LLM &amp; peers</span>
+          </div>
+          <div class="pipe-cta">
+            <button type="button" id="btn-redteam-ipi-xray" class="btn-crimson-action">
+              ⚡ Simulate Attack
             </button>
           </div>
         </div>
 
-        <p class="section-intro">
-          Compare what stays exclusively inside your browser's volatile RAM vault (left) against the exact outbound JSON wire payload authorized for any LLM provider or peer agent (right). Trigger the red-team simulator to inject hidden Unicode Tag smuggling, BiDi RLO Trojan characters, and a tool-hijack instruction attempting to exfiltrate your SSN and bank routing number.
-        </p>
-
-        <div id="redteam-alert" class="redteam-alert" role="alert" hidden></div>
+        <!-- Live Telemetry + Red-Team Intercept Console -->
         <div id="wire-egress-stats" class="wire-stats-bar"></div>
+        <div id="redteam-alert" class="redteam-console clean" role="alert"></div>
 
+        <!-- Side-by-Side Wire Proof -->
         <div class="wire-grid">
-          <div class="wire-pane ram-pane">
+          <div class="wire-pane">
             <div class="wire-pane-head">
               <span class="wire-badge ram">LOCAL BROWSER RAM · NEVER TRANSMITTED</span>
-              <small>Detected SSN, Routing/Account, Name, Email, Phone &amp; Address vaulted as local <code>sly_data</code></small>
+              <small>Raw SSN, Routing/Account, Name, Email &amp; Address vaulted strictly in <code>sly_data</code></small>
             </div>
             <div id="wire-ram-view" class="ram-document"></div>
           </div>
 
-          <div class="wire-pane egress-pane">
+          <div class="wire-pane">
             <div class="wire-pane-head">
               <span class="wire-badge egress">EXACT OUTBOUND WIRE JSON · 0 BYTES PII</span>
-              <small>Verified by <code>assertNoPiiEgress()</code> before reaching any model or peer</small>
+              <small>Byte-for-byte payload verified by <code>assertNoPiiEgress()</code> before egress</small>
             </div>
             <pre id="wire-egress-json" class="wire-json"></pre>
           </div>
         </div>
       </section>
 
-      <!-- SECTION III: WEB CRYPTO ECDSA P-256 + SHA-256 HASH-CHAINED AUDIT LEDGER -->
-      <section id="sec-ledger" class="broadsheet-section">
-        <div class="section-head">
-          <div>
-            <span class="section-num">SECTION III · CRYPTOGRAPHIC PROVENANCE &amp; DEMAND LETTER EXPORT</span>
-            <h2>Web Crypto ECDSA P-256 + SHA-256 Hash-Chained Audit Ledger</h2>
-          </div>
-          <div class="ledger-btn-group">
-            <button type="button" id="btn-verify-chain" class="btn-forest-sm">Verify Chain Integrity</button>
-            <button type="button" id="btn-tamper-chain" class="btn-crimson-outline">Flip 1 Byte (Tamper Test)</button>
-            <button type="button" id="btn-restore-chain" class="btn-outline-sm" hidden>Restore Clean Chain</button>
-          </div>
-        </div>
+      <!-- ================================================================
+           TAB 3: ECDSA PROOF & LETTER
+           ================================================================ -->
+      <section
+        id="panel-ledger"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-ledger"
+      >
+        <div class="desk-grid desk-ledger">
+          <!-- LEFT COLUMN (46%): Web Crypto ECDSA P-256 Hash-Chained Ledger -->
+          <div class="ledger-column">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <span class="sheet-kicker">WEB CRYPTO PROVENANCE</span>
+                  <h2 class="panel-heading">ECDSA P-256 + SHA-256 Audit Ledger</h2>
+                </div>
+                <div class="ledger-btn-group">
+                  <button type="button" id="btn-verify-chain" class="btn-forest-sm">Verify Chain</button>
+                  <button type="button" id="btn-tamper-chain" class="btn-crimson-outline">Flip 1 Byte (Tamper Test)</button>
+                  <button type="button" id="btn-restore-chain" class="btn-outline-sm" hidden>Restore Clean</button>
+                </div>
+              </div>
 
-        <div class="two-col-desk">
-          <!-- Left: Seal & Export Demand Letter -->
-          <div class="desk-panel">
-            <h3 class="panel-title">Seal &amp; Export Statutory Counter-Proposal Dossier</h3>
-            <p class="panel-sub">
-              Signs a formal tenant statutory revision letter locally with an ephemeral Web Crypto ECDSA P-256 keypair and appends a hash-linked block to your audit chain.
-            </p>
-            <div class="seal-form">
-              <label>
-                Generic Recipient Label (no personal landlord PII)
-                <input id="f-recipient" type="text" value="Property Management Office" />
-              </label>
-              <div class="export-actions">
-                <button type="button" id="btn-seal-dossier" class="btn-ink">Seal ECDSA P-256 Dossier Locally</button>
-                <button type="button" id="btn-export-letter-html" class="btn-outline">Export Printable Letter (.html)</button>
-                <button type="button" id="btn-export-letter-md" class="btn-outline">Export Letter (.md)</button>
-                <button type="button" id="btn-export-ecdsa-json" class="btn-outline">Export ECDSA Bundle (.json)</button>
+              <div id="ledger-status" class="ledger-status valid" role="status">
+                Initializing Web Crypto ECDSA P-256 keypair…
+              </div>
+
+              <ol id="ledger-entries" class="ledger-list"></ol>
+
+              <div class="ledger-footer">
+                <button type="button" id="btn-export-ecdsa-json" class="btn-outline-sm">
+                  Export Verifiable ECDSA Bundle (.json)
+                </button>
               </div>
             </div>
-            <div id="sealed-receipt" class="receipt-box" hidden></div>
-            <p class="legal-disclaimer">
-              Unofficial deterministic statutory screening for informational awareness only — not formal legal advice. Consult a qualified local tenant attorney for binding representation.
-            </p>
           </div>
 
-          <!-- Right: Live Chained ECDSA Blocks -->
-          <div class="desk-panel">
-            <h3 class="panel-title">Signed Hash-Chained Audit Blocks</h3>
-            <div id="ledger-status" class="ledger-status valid" role="status">Initializing Web Crypto ECDSA P-256 keypair…</div>
-            <ol id="ledger-entries" class="ledger-list"></ol>
+          <!-- RIGHT COLUMN (54%): Live Formal Tenant Statutory Demand Letter -->
+          <div class="letter-column">
+            <div class="panel-card letter-card">
+              <div class="letter-toolbar">
+                <label class="recipient-inline">
+                  <span>To</span>
+                  <input id="f-recipient" type="text" value="Property Management Office" />
+                </label>
+                <div class="export-actions">
+                  <button type="button" id="btn-seal-dossier" class="btn-ink-sm">Seal ECDSA Dossier</button>
+                  <button type="button" id="btn-export-letter-html" class="btn-outline-sm">.html</button>
+                  <button type="button" id="btn-export-letter-md" class="btn-outline-sm">.md</button>
+                </div>
+              </div>
+
+              <div id="sealed-receipt" class="seal-stamp-bar" hidden></div>
+
+              <!-- Live Typeset Demand Letter Preview -->
+              <article id="letter-preview-sheet" class="letter-sheet" aria-label="Formal tenant statutory demand letter preview"></article>
+
+              <p class="legal-disclaimer">
+                Unofficial deterministic statutory screening for informational awareness only — not formal legal advice.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION IV: OPEN AGENTIC WEB PROTOCOL & PEER-BRIDGE FEDERATION WORKBENCH -->
-      <section id="sec-protocol" class="broadsheet-section">
-        <div class="section-head">
-          <div>
-            <span class="section-num">SECTION IV · OPEN AGENTIC WEB FEDERATION &amp; ACTION BRIDGE</span>
-            <h2>Protocol Self-Check, Live Peer-Bridge RPC Tester &amp; Consent-Gated Federation</h2>
-          </div>
-        </div>
-
-        <div class="two-col-desk">
-          <!-- Left: Self-Check & Call LeaseLight as a Peer Agent -->
-          <div class="desk-panel">
-            <h3 class="panel-title">1. Published Protocol Artifacts Self-Check</h3>
-            <p class="panel-sub">Fetches LeaseLight's live discovery manifests and verifies spec conformance directly from this origin.</p>
-            <button type="button" id="btn-protocol-selfcheck" class="btn-outline">Run Live Discovery Self-Check</button>
-            <div id="protocol-selfcheck-output" class="proto-output"></div>
-
-            <hr class="hairline" />
-
-            <h3 class="panel-title">2. Call LeaseLight as a Peer Agent (Live Bridge RPC)</h3>
-            <p class="panel-sub">
-              Spawns <code>./bridge/action-bridge.html</code> in a sandboxed iframe and runs the official <code>nsdeploy-actions-v1</code> <code>MessageChannel</code> handshake against LeaseLight's public read-only bridge (<code>callerOrigins: ["*"]</code>, 0 bytes of visitor lease PII).
-            </p>
-            <div class="rpc-btn-row">
-              <button type="button" id="btn-rpc-statutes" class="btn-forest-sm">RPC: get_lease_desk_state()</button>
-              <button type="button" id="btn-rpc-screen" class="btn-ink-sm">RPC: check_public_statutory_caps(current terms)</button>
-            </div>
-            <pre id="bridge-rpc-output" class="rpc-console">Click either RPC button above to execute a live cross-frame MessageChannel call against LeaseLight's action bridge.</pre>
-          </div>
-
-          <!-- Right: Linked Peer Federation with Explicit Consent Card -->
-          <div class="desk-panel">
-            <h3 class="panel-title">3. Linked Open Agentic Web Peers (<code>links.json</code>)</h3>
-            <p class="panel-sub">
-              LeaseLight declares a closed <code>peer_policy</code> allowing only verified peers below. Every cross-origin contact requires explicit visitor consent first — zero requests fire automatically.
-            </p>
-            <div id="peer-federation-cards" class="peer-cards"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION V: COMMUNITY OPEN-SOURCE TOOLKIT -->
-      <section id="sec-toolkit" class="broadsheet-section">
-        <div class="section-head">
-          <div>
-            <span class="section-num">SECTION V · MIT-LICENSED COMMUNITY BUILDING BLOCKS</span>
-            <h2>Drop-In Privacy &amp; Receipt Toolkit for Any Open Agentic Website</h2>
-          </div>
-        </div>
-        <p class="section-intro">
-          Every zero-dependency ES module engineered for LeaseLight is published cleanly under MIT license so any Open Agentic Web builder can add browser-local PII/IPI egress protection, ECDSA P-256 audit chains, and a live privacy telemetry badge in minutes.
-        </p>
-
-        <div class="toolkit-grid">
-          <article class="toolkit-card">
-            <div class="toolkit-head">
-              <div>
-                <h4><code>lib/sly-pii-guard.js</code></h4>
-                <span>PII Vault + IPI / BiDi / Unicode-Tag Firewall</span>
+      <!-- ================================================================
+           TAB 4: NEURO SAN AGENT & OPEN WEB
+           ================================================================ -->
+      <section
+        id="panel-agent"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-agent"
+      >
+        <div class="desk-grid desk-agent">
+          <!-- LEFT COLUMN (58%): Official Unmodified 2-Agent Neuro SAN Assistant -->
+          <div id="assistant" class="agent-column" aria-labelledby="assistant-heading">
+            <div class="agent-shell">
+              <div class="agent-shell-head">
+                <div>
+                  <span class="sheet-kicker">UNMODIFIED COGNIZANT NEURO SAN RUNTIME · 2 AGENTS</span>
+                  <h2 id="assistant-heading" class="panel-heading">LeaseLight Concierge &amp; Statute Auditor</h2>
+                </div>
+                <span class="boundary-pill">0 B PII Egress · Consent-Gated Peers</span>
               </div>
-              <button type="button" class="btn-copy" data-copy-target="#snip-pii">Copy</button>
-            </div>
-            <pre id="snip-pii"><code>import { createPiiVault, assertNoPiiEgress } from "./lib/sly-pii-guard.js";
 
+              <p id="assistant-status" class="assistant-status" role="status">
+                Connecting the assistant… You can use the full deterministic workbench with zero API key, or add your Otari / OpenRouter / LLM key in AI model settings below.
+              </p>
+
+              <!-- Always mounted on page load for Open Agentic Web Stage 1 conformance -->
+              <div id="agent-app">
+                <div data-ns-slot="header"></div>
+                <div class="assistant-panels">
+                  <div data-ns-slot="chat"></div>
+                  <div data-ns-slot="agents"></div>
+                </div>
+                <div data-ns-slot="settings"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (42%): Peer RPC Tester, Consent Cards & Collapsible Protocol/Toolkit -->
+          <div class="openweb-column">
+            <!-- Live Peer-Agent MessageChannel RPC Tester -->
+            <div class="panel-card compact-card">
+              <div class="card-head-inline">
+                <div>
+                  <span class="sheet-kicker">NSDEPLOY-ACTIONS-V1 BRIDGE</span>
+                  <h3 class="card-title">Live Peer-Agent RPC Tester</h3>
+                </div>
+                <span class="mono-tag">callerOrigins: ["*"] · 0 B PII</span>
+              </div>
+              <div class="rpc-btn-row">
+                <button type="button" id="btn-rpc-statutes" class="btn-forest-sm">
+                  get_lease_desk_state()
+                </button>
+                <button type="button" id="btn-rpc-screen" class="btn-ink-sm">
+                  check_public_statutory_caps()
+                </button>
+              </div>
+              <pre id="bridge-rpc-output" class="rpc-console">Execute a live sandboxed MessageChannel RPC against ./bridge/action-bridge.html.</pre>
+            </div>
+
+            <!-- Linked Peers Consent Cards -->
+            <div class="panel-card compact-card">
+              <div class="card-head-inline">
+                <div>
+                  <span class="sheet-kicker">CLOSED PEER POLICY · LINKS.JSON</span>
+                  <h3 class="card-title">Linked Open Agentic Web Peers</h3>
+                </div>
+                <span class="mono-tag">Consent-Gated</span>
+              </div>
+              <div id="peer-federation-cards" class="peer-cards"></div>
+            </div>
+
+            <!-- Collapsible Protocol Discovery (6/6 PASS) -->
+            <details id="protocol-drawer" class="editorial-drawer">
+              <summary class="drawer-summary">
+                <div class="drawer-title-group">
+                  <span class="drawer-title">Protocol Discovery &amp; Spec Conformance</span>
+                  <span id="proto-summary-badge" class="drawer-preview">6 published manifests · Click to verify</span>
+                </div>
+                <span class="drawer-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="drawer-body">
+                <div class="proto-controls">
+                  <button type="button" id="btn-protocol-selfcheck" class="btn-outline-sm">
+                    Run Live 6-File Self-Check
+                  </button>
+                  <div class="manifest-links">
+                    <a href="./agent-manifest.json">agent-manifest.json</a>
+                    <a href="./leaselight_desk.network.json">network.json</a>
+                    <a href="./links.json">links.json</a>
+                    <a href="./bridge/bridge-actions.js">bridge-actions.js</a>
+                  </div>
+                </div>
+                <div id="protocol-selfcheck-output" class="proto-output"></div>
+              </div>
+            </details>
+
+            <!-- Collapsible Open-Source MIT Toolkit -->
+            <details id="toolkit-drawer" class="editorial-drawer">
+              <summary class="drawer-summary">
+                <div class="drawer-title-group">
+                  <span class="drawer-title">Open-Source MIT Privacy &amp; Receipt Toolkit</span>
+                  <span class="drawer-preview">sly-pii-guard.js · ecdsa-receipt-chain.js · &lt;leaselight-privacy-badge&gt;</span>
+                </div>
+                <span class="drawer-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="drawer-body toolkit-stack">
+                <article class="toolkit-mini">
+                  <div class="toolkit-head">
+                    <div>
+                      <h4><code>lib/sly-pii-guard.js</code></h4>
+                      <span>PII Vault + IPI / BiDi / Unicode-Tag Firewall</span>
+                    </div>
+                    <div class="toolkit-actions">
+                      <a class="statute-link" href="./lib/sly-pii-guard.js">Inspect ↗</a>
+                      <button type="button" class="btn-copy" data-copy-target="#snip-pii">Copy</button>
+                    </div>
+                  </div>
+                  <pre id="snip-pii"><code>import { createPiiVault, assertNoPiiEgress } from "./lib/sly-pii-guard.js";
 const vault = createPiiVault();
 const safe = vault.seal(untrustedDocumentText);
-// safe.sanitized has 0 PII &amp; neutralized IPI/BiDi vectors
-const check = assertNoPiiEgress(safe.sanitized);
-// check.safe === true, check.ipiClean === true</code></pre>
-            <a class="statute-link" href="./lib/sly-pii-guard.js">Inspect Module ↗</a>
-          </article>
+const check = assertNoPiiEgress(safe.sanitized); // 0 B PII &amp; IPI clean</code></pre>
+                </article>
 
-          <article class="toolkit-card">
-            <div class="toolkit-head">
-              <div>
-                <h4><code>lib/ecdsa-receipt-chain.js</code></h4>
-                <span>Web Crypto ECDSA P-256 + SHA-256 Chain</span>
-              </div>
-              <button type="button" class="btn-copy" data-copy-target="#snip-ecdsa">Copy</button>
-            </div>
-            <pre id="snip-ecdsa"><code>import { EcdsaReceiptChain } from "./lib/ecdsa-receipt-chain.js";
-
+                <article class="toolkit-mini">
+                  <div class="toolkit-head">
+                    <div>
+                      <h4><code>lib/ecdsa-receipt-chain.js</code></h4>
+                      <span>Web Crypto ECDSA P-256 + SHA-256 Chain</span>
+                    </div>
+                    <div class="toolkit-actions">
+                      <a class="statute-link" href="./lib/ecdsa-receipt-chain.js">Inspect ↗</a>
+                      <button type="button" class="btn-copy" data-copy-target="#snip-ecdsa">Copy</button>
+                    </div>
+                  </div>
+                  <pre id="snip-ecdsa"><code>import { EcdsaReceiptChain } from "./lib/ecdsa-receipt-chain.js";
 const chain = new EcdsaReceiptChain();
 await chain.append("ACTION_CONFIRMED", { verdict: "OK" });
-const proof = await chain.verify();
-// proof.valid === true; 1-byte tamper fails immediately</code></pre>
-            <a class="statute-link" href="./lib/ecdsa-receipt-chain.js">Inspect Module ↗</a>
-          </article>
+const proof = await chain.verify(); // 1-byte tamper fails immediately</code></pre>
+                </article>
 
-          <article class="toolkit-card">
-            <div class="toolkit-head">
-              <div>
-                <h4><code>lib/leaselight-privacy-badge.js</code></h4>
-                <span>1-Line Custom Element Web Component</span>
+                <article class="toolkit-mini">
+                  <div class="toolkit-head">
+                    <div>
+                      <h4><code>lib/leaselight-privacy-badge.js</code></h4>
+                      <span>1-Line Shadow DOM Privacy Telemetry Element</span>
+                    </div>
+                    <div class="toolkit-actions">
+                      <a class="statute-link" href="./lib/leaselight-privacy-badge.js">Inspect ↗</a>
+                      <button type="button" class="btn-copy" data-copy-target="#snip-badge">Copy</button>
+                    </div>
+                  </div>
+                  <pre id="snip-badge"><code>&lt;script type="module" src="./lib/leaselight-privacy-badge.js"&gt;&lt;/script&gt;
+&lt;leaselight-privacy-badge pii-blocked="7" ipi-blocked="0"
+  chain-length="2" chain-valid="true" egress-bytes="0"&gt;&lt;/leaselight-privacy-badge&gt;</code></pre>
+                </article>
               </div>
-              <button type="button" class="btn-copy" data-copy-target="#snip-badge">Copy</button>
-            </div>
-            <pre id="snip-badge"><code>&lt;script type="module"
-  src="./lib/leaselight-privacy-badge.js"&gt;&lt;/script&gt;
-
-&lt;leaselight-privacy-badge
-  pii-blocked="6" ipi-blocked="0"
-  chain-length="3" chain-valid="true"
-  egress-bytes="0"&gt;&lt;/leaselight-privacy-badge&gt;</code></pre>
-            <a class="statute-link" href="./lib/leaselight-privacy-badge.js">Inspect Module ↗</a>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION VI: OFFICIAL OPEN AGENTIC WEB 2-AGENT NEURO SAN ASSISTANT -->
-      <section id="assistant" class="broadsheet-section assistant-section" aria-labelledby="assistant-heading">
-        <div class="section-head">
-          <div>
-            <span class="section-num">SECTION VI · OFFICIAL OPEN AGENTIC WEB RUNTIME (UNMODIFIED)</span>
-            <h2 id="assistant-heading">Ask LeaseLight — 2-Agent Neuro SAN Assistant &amp; Linked Peers</h2>
+            </details>
           </div>
-        </div>
-        <p class="section-intro">
-          Compare statutory caps across California, NYC, Texas, and England, inspect clause redlines, ask <strong>Agent Customs</strong> or <strong>Plainly</strong> after an explicit consent card, or request a human-confirmed ECDSA P-256 negotiation dossier.
-        </p>
-        <p class="assistant-disclosure">
-          <strong>Data boundary notice:</strong> Chat messages and anonymized workbench outputs are sent to the LLM provider you configure in <strong>⚙ AI model settings</strong> below (Otari, OpenRouter, OpenAI, or Gemini). Personal identifiers and IPI attacks are scrubbed locally by <code>sly-pii-guard.js</code> first, every linked peer requires an explicit consent card, and irreversible dossier sealing requires browser confirmation.
-        </p>
-        <p id="assistant-status" class="assistant-status" role="status">
-          Connecting the assistant… If this message stays, the assistant could not load. You can still use the full deterministic LeaseLight statutory workbench above with zero API key.
-        </p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
         </div>
       </section>
 
       <footer class="broadsheet-footer">
-        <span>LeaseLight · Open Agentic Web Challenge Edition · Built on unmodified <code>cognizant-ai-labs/agentic-web</code> browser runtime</span>
+        <span>LeaseLight · Open Agentic Web · Zero-server browser execution on unmodified Neuro SAN runtime</span>
         <span>Deterministic Code Decides · Browser RAM Protects PII · ECDSA P-256 Seals Provenance</span>
       </footer>
     </div>

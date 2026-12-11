@@ -78,6 +78,14 @@ export class LeaseStatutes {
       statuteHabitability:
         "California Civil Code § 1941.1 & § 1942.1: implied warranty of habitability is non-waivable public policy.",
       sourceUrl: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.5.",
+      sourceUrls: {
+        deposit: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.5.",
+        appFee: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.6.",
+        returnDays: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.5.",
+        entry: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1954.",
+        lateFee: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1671.",
+        habitability: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1941.1.",
+      },
     },
     "US-NYC": {
       code: "US-NYC",
@@ -101,6 +109,14 @@ export class LeaseStatutes {
       statuteHabitability:
         "NY Real Property Law § 235-b: statutory Warranty of Habitability cannot be waived or modified by any lease clause.",
       sourceUrl: "https://www.nysenate.gov/legislation/laws/GOB/7-108",
+      sourceUrls: {
+        deposit: "https://www.nysenate.gov/legislation/laws/GOB/7-108",
+        appFee: "https://www.nysenate.gov/legislation/laws/RPP/238-A",
+        returnDays: "https://www.nysenate.gov/legislation/laws/GOB/7-108",
+        entry: "https://www.nysenate.gov/legislation/laws/RPP/235-B",
+        lateFee: "https://www.nysenate.gov/legislation/laws/RPP/238-A",
+        habitability: "https://www.nysenate.gov/legislation/laws/RPP/235-B",
+      },
     },
     "US-TX": {
       code: "US-TX",
@@ -147,6 +163,14 @@ export class LeaseStatutes {
       statuteHabitability:
         "Homes (Fitness for Human Habitation) Act 2018 & Landlord and Tenant Act 1985 § 11: statutory fitness and repair duties are non-waivable.",
       sourceUrl: "https://www.legislation.gov.uk/ukpga/2019/4/contents",
+      sourceUrls: {
+        deposit: "https://www.legislation.gov.uk/ukpga/2019/4/schedule/1",
+        appFee: "https://www.legislation.gov.uk/ukpga/2019/4/section/1",
+        returnDays: "https://www.legislation.gov.uk/ukpga/2004/34/part/6/chapter/4",
+        entry: "https://www.legislation.gov.uk/ukpga/1985/70/section/11",
+        lateFee: "https://www.legislation.gov.uk/ukpga/2019/4/schedule/1",
+        habitability: "https://www.legislation.gov.uk/ukpga/2018/34/contents",
+      },
     },
   };
 
@@ -298,7 +322,7 @@ export class LeaseStatutes {
         overchargePeriod: "upfront",
         currencySymbol: sym,
         citation: rule.statuteDeposit,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.deposit || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause: `Security deposit shall not exceed ${fmtMoney(sym, cap.amount)} (${cap.label}), strictly complying with ${rule.statuteDeposit.split(":")[0]}.`,
         negotiationAsk: `Reduce security deposit from ${fmtMoney(sym, securityDeposit)} to ${fmtMoney(sym, cap.amount)} (saving ${fmtMoney(sym, overcharge)} upfront).`,
@@ -327,7 +351,7 @@ export class LeaseStatutes {
         overchargePeriod: "upfront",
         currencySymbol: sym,
         citation: rule.statuteAppFee,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.appFee || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause:
           rule.maxApplicationFee === 0
@@ -357,7 +381,7 @@ export class LeaseStatutes {
         overchargePeriod: "statutory_deadline",
         currencySymbol: sym,
         citation: rule.statuteReturn,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.returnDays || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause: `Landlord shall return the security deposit and any itemized deduction statement within ${rule.depositReturnDays} calendar days of tenancy surrender, pursuant to ${rule.statuteReturn.split(":")[0]}.`,
         negotiationAsk: `Shorten deposit refund deadline from ${depositReturnDays} days to at most ${rule.depositReturnDays} calendar days.`,
@@ -381,7 +405,7 @@ export class LeaseStatutes {
         overchargePeriod: "privacy_protection",
         currencySymbol: sym,
         citation: rule.statuteEntry,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.entry || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause: `Except in genuine emergencies, Landlord shall provide at least ${rule.minEntryNoticeHours} hours advance written notice and enter only during reasonable business hours (${rule.statuteEntry.split(":")[0]}).`,
         negotiationAsk: `Increase advance written entry notice from ${entryNoticeHours} hours to at least ${rule.minEntryNoticeHours} hours.`,
@@ -458,7 +482,7 @@ export class LeaseStatutes {
         overchargePeriod: "per_occurrence",
         currencySymbol: sym,
         citation: rule.lateFeeStandard,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.lateFee || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause: `No flat administration or penalty fee shall apply to late rent; statutory interest is limited to Bank of England base rate + 3% per annum accruing only after rent is 14 days overdue (Tenant Fees Act 2019 Sch. 1).`,
         negotiationAsk: `Strike the unlawful ${fmtMoney(sym, safeLateFee)} flat default fee and replace with Tenant Fees Act 2019 statutory interest terms.`,
@@ -482,7 +506,7 @@ export class LeaseStatutes {
         overchargePeriod: "per_occurrence",
         currencySymbol: sym,
         citation: rule.lateFeeStandard,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.lateFee || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause: `Any late charge shall reflect a reasonable estimate of actual administrative damages (not to exceed ${fmtMoney(sym, caRef)}) assessed only after a written grace period, pursuant to ${rule.lateFeeStandard.split(":")[0]}.`,
         negotiationAsk: `Challenge punitive ${fmtMoney(sym, safeLateFee)} flat late fee under ${rule.lateFeeStandard.split(":")[0]} and reduce to <= ${fmtMoney(sym, caRef)}.`,
@@ -506,7 +530,7 @@ export class LeaseStatutes {
         overchargePeriod: "void_clause",
         currencySymbol: sym,
         citation: rule.statuteHabitability,
-        sourceUrl: rule.sourceUrl,
+        sourceUrl: rule.sourceUrls?.habitability || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause: `Landlord shall maintain the premises in habitable, safe, and code-compliant condition throughout the tenancy; nothing in this Agreement waives Tenant's statutory rights under ${rule.statuteHabitability.split(":")[0]}.`,
         negotiationAsk: `Delete the void habitability/repair waiver clause in full prior to signing.`,

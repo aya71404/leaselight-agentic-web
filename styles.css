@@ -205,12 +205,13 @@ code {
 .section-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  justify-content: space-between;
+  gap: 6px 14px;
   margin-top: 18px;
   padding-top: 12px;
   border-top: 1px solid var(--rule);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -257,10 +258,11 @@ code {
 
 .kpi-value {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: clamp(18px, 1.55vw, 22px);
   font-weight: 600;
   line-height: 1.15;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .kpi-crimson {

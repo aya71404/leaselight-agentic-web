@@ -168,6 +168,16 @@ export class App {
     const form = document.querySelector("#lease-form");
     if (!form) return;
 
+    let xrayMode = "redacted";
+
+    const renderRedactedHtml = (text) => {
+      const escaped = String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/(\[REDACTED_[A-Z0-9_]+\])/g, '<span class="redact-bar">$1</span>');
+    };
+
     const syncForm = (state) => {
       const t = state.currentTerms;
       const setVal = (sel, val) => {
@@ -185,6 +195,8 @@ export class App {
       const audit = state.latestAudit;
       const verdictEl = document.querySelector("#audit-verdict");
       const piiEl = document.querySelector("#pii-preview");
+      const metaEl = document.querySelector("#sheet-meta");
+      const badgeEl = document.querySelector("#pii-badge-count");
       const listEl = document.querySelector("#findings-list");
       const receiptEl = document.querySelector("#sealed-receipt");
 
@@ -192,8 +204,21 @@ export class App {
         verdictEl.textContent = `${audit.verdict} · ${audit.totalFindings} finding(s) · ${audit.piiRedactedCount} PII item(s) scrubbed locally`;
         verdictEl.className = `verdict-banner ${audit.highCount > 0 ? "high" : "clean"}`;
       }
+      if (metaEl && audit) {
+        metaEl.textContent = `${audit.jurisdictionName} · Rent ${t.monthlyRent} · Deposit ${t.securityDeposit} (${audit.depositRatio}×) · Refund ${t.depositReturnDays}d · Entry Notice ${t.entryNoticeHours}h`;
+      }
+      if (badgeEl && audit) {
+        badgeEl.textContent =
+          xrayMode === "redacted"
+            ? `${audit.piiRedactedCount} PII tokens blocked by sly-pii-guard.js`
+            : "LOCAL TAB ONLY — RAW PII VISIBLE TO YOU ONLY";
+      }
       if (piiEl && audit) {
-        piiEl.textContent = audit.sanitizedExcerpt || "(No lease excerpt pasted yet)";
+        if (xrayMode === "redacted") {
+          piiEl.innerHTML = renderRedactedHtml(audit.sanitizedExcerpt || "(No lease excerpt pasted yet)");
+        } else {
+          piiEl.textContent = App.page.currentInput.leaseExcerpt || "(No lease excerpt pasted yet)";
+        }
       }
       if (listEl && audit) {
         listEl.innerHTML = "";
@@ -239,7 +264,26 @@ export class App {
 
     for (const btn of document.querySelectorAll("[data-sample]")) {
       btn.addEventListener("click", () => {
+        for (const b of document.querySelectorAll("[data-sample]")) b.classList.remove("active-sample");
+        btn.classList.add("active-sample");
         App.page.loadSample(btn.getAttribute("data-sample"));
+      });
+    }
+
+    const btnRed = document.querySelector("#xray-btn-redacted");
+    const btnRaw = document.querySelector("#xray-btn-raw");
+    if (btnRed && btnRaw) {
+      btnRed.addEventListener("click", () => {
+        xrayMode = "redacted";
+        btnRed.classList.add("active");
+        btnRaw.classList.remove("active");
+        syncForm(App.page.getState());
+      });
+      btnRaw.addEventListener("click", () => {
+        xrayMode = "raw";
+        btnRaw.classList.add("active");
+        btnRed.classList.remove("active");
+        syncForm(App.page.getState());
       });
     }
 

@@ -2,7 +2,7 @@ import { App } from "./js/script.js";
 
 export class AssistantMount {
   static GREETING =
-    "I can audit residential lease terms against published statutory tenant limits in California, NYC, Texas, and England, compute exact dollar/pound overcharges and redline replacement clauses, seal ECDSA P-256 negotiation dossiers locally, and consult Agent Customs or Plainly after your consent.";
+    "I can audit residential lease terms against published statutory tenant limits in California, NYC, Texas, Massachusetts, Washington, and England, compute exact dollar/pound overcharges and redline replacement clauses, seal ECDSA P-256 negotiation dossiers locally, and consult Agent Customs or Plainly after your consent.";
 
   static DIALOGS = {
     seal_negotiation_dossier: {

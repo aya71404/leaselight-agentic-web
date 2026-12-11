@@ -12,7 +12,7 @@ class BridgeActions {
     actions.register({
       name: "get_lease_desk_state",
       description:
-        "Read LeaseLight's published residential tenant-rights statutory limits (deposit caps, application fee limits, refund windows, entry notice hours, late-fee rules, linked peers, and official legislative links) across US-CA, US-NYC, US-TX, and UK-ENG. Read-only; never exposes any visitor's private lease.",
+        "Read LeaseLight's published residential tenant-rights statutory limits (deposit caps, application fee limits, refund windows, entry notice hours, late-fee rules, linked peers, and official legislative links) across US-CA, US-NYC, US-TX, US-MA, US-WA, and UK-ENG. Read-only; never exposes any visitor's private lease.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -42,7 +42,7 @@ class BridgeActions {
     actions.register({
       name: "check_public_statutory_caps",
       description:
-        "Run a pure read-only deterministic statutory compliance check on anonymous numeric residential lease terms across US-CA, US-NYC, US-TX, or UK-ENG. Returns exact overcharge figures, statute citations, and compliant replacement clauses with zero PII.",
+        "Run a pure read-only deterministic statutory compliance check on anonymous numeric residential lease terms across US-CA, US-NYC, US-TX, US-MA, US-WA, or UK-ENG. Returns exact overcharge figures, statute citations, and compliant replacement clauses with zero PII.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -54,7 +54,7 @@ class BridgeActions {
           jurisdiction: {
             type: "string",
             enum: LeaseStatutes.jurisdictionCodes(),
-            description: "Jurisdiction code: US-CA, US-NYC, US-TX, or UK-ENG.",
+            description: "Jurisdiction code: US-CA, US-NYC, US-TX, US-MA, US-WA, or UK-ENG.",
           },
           monthlyRent: { type: "number", minimum: 1, maximum: 500000 },
           securityDeposit: { type: "number", minimum: 0, maximum: 2000000 },

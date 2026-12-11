@@ -5,7 +5,7 @@
       "name": "leaselight_desk",
       "front_man": "leaselight_concierge",
       "hocon": "./leaselight_desk.network.json",
-      "description": "Screen residential leases locally against published statutory tenant caps across CA, NYC, TX, and England with browser PII/IPI firewalls, clause redlines, peer verification, and ECDSA P-256 dossiers.",
+      "description": "Screen residential leases locally against published statutory tenant caps across CA, NYC, TX, MA, WA, and England with browser PII/IPI firewalls, clause redlines, peer verification, and ECDSA P-256 dossiers.",
       "tags": [
         "agentified-website",
         "tenant-rights",
@@ -14,7 +14,7 @@
         "ecdsa-receipts"
       ],
       "sample_queries": [
-        "What are the statutory security deposit caps, application fee limits, and refund deadlines in California, New York City, Texas, and England?",
+        "What are the statutory security deposit caps, application fee limits, and refund deadlines in California, NYC, Texas, Massachusetts, Washington, and England?",
         "Load the San Francisco sample lease and show each offending clause redline and dollar overcharge.",
         "Check a $2,600 NYC lease with a $5,200 deposit, $125 application fee, 30-day refund, and $200 late fee, then seal an ECDSA negotiation dossier for Property Management Office.",
         "Ask Agent Customs what it inspects before trusting an agentic website, or ask Plainly how it explains rental agreements.",

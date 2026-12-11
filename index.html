@@ -6,7 +6,7 @@
     <title>LeaseLight — Statutory Lease Redline &amp; Zero-PII Open Agentic Desk</title>
     <meta
       name="description"
-      content="Zero-upload residential lease redline desk and Open Agentic Web privacy firewall. Audits .pdf/.txt leases locally in browser RAM across CA, NYC, TX, and England with 0-byte PII egress and ECDSA P-256 receipts."
+      content="Zero-upload residential lease redline desk and Open Agentic Web privacy firewall. Audits .pdf/.txt leases locally in browser RAM across CA, NYC, TX, MA, WA, and England with 0-byte PII egress and ECDSA P-256 receipts."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -59,24 +59,44 @@
             <button type="button" class="preset-btn" data-sample="london_tfa">
               London <span class="preset-code">UK TFA</span>
             </button>
+            <select
+              id="more-states-select"
+              class="preset-more-select"
+              aria-label="Additional jurisdiction lease presets (Massachusetts and Washington)"
+            >
+              <option value="">+2 States (MA / WA)</option>
+              <option value="boston_ma_15b">Boston · MA § 15B (3×)</option>
+              <option value="seattle_wa_rcw">Seattle · WA RCW 59.18</option>
+            </select>
           </div>
 
-          <div
-            id="lease-dropzone"
-            class="dropzone-inline"
-            role="button"
-            tabindex="0"
-            aria-label="Drop a PDF, TXT, or MD lease file to parse locally in browser RAM"
-          >
-            <input
-              id="lease-file-input"
-              type="file"
-              accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
-              hidden
-            />
-            <span class="drop-icon" aria-hidden="true">↑</span>
-            <span class="drop-label">Drop <code>.pdf</code> / <code>.txt</code> Lease</span>
-            <span class="drop-hint">Local RAM · 0 Upload</span>
+          <div class="intake-rail">
+            <div
+              id="lease-dropzone"
+              class="dropzone-inline"
+              role="button"
+              tabindex="0"
+              aria-label="Drop a PDF, TXT, or MD lease file to parse locally in browser RAM"
+            >
+              <input
+                id="lease-file-input"
+                type="file"
+                accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
+                hidden
+              />
+              <span class="drop-icon" aria-hidden="true">↑</span>
+              <span class="drop-label">Drop <code>.pdf</code> / <code>.txt</code> Lease</span>
+              <span class="drop-hint">Local RAM · 0 Upload</span>
+            </div>
+            <button
+              type="button"
+              id="btn-test-real-pdf"
+              class="btn-pdf-pill"
+              title="Synthesize a genuine binary %PDF-1.4 file in browser RAM and run live local extraction"
+            >
+              <span class="pdf-pill-tag">%PDF</span>
+              Test Real PDF
+            </button>
           </div>
         </div>
 
@@ -249,6 +269,8 @@
                         <option value="US-CA">California, USA — CA Civ. Code § 1950.5 (AB 12, 2024)</option>
                         <option value="US-NYC">New York City, USA — NY GOL § 7-108 &amp; RPL § 238-a (HSTPA)</option>
                         <option value="US-TX">Texas, USA — TX Prop. Code Ch. 92 (§ 92.104 / § 92.019)</option>
+                        <option value="US-MA">Massachusetts, USA — M.G.L. c. 186 § 15B (3× Treble Damages)</option>
+                        <option value="US-WA">Washington, USA — RCW 59.18.280 / 59.18.150 (48h Notice)</option>
                         <option value="UK-ENG">England, UK — Tenant Fees Act 2019 &amp; Housing Act 2004</option>
                       </select>
                     </label>
@@ -295,9 +317,14 @@
           <div class="redline-column">
             <div class="redline-header-bar">
               <div id="audit-verdict" class="verdict-inline"></div>
-              <button type="button" id="btn-hero-seal" class="btn-ink-primary">
-                Seal ECDSA Dossier &amp; Export Demand Letter →
-              </button>
+              <div class="redline-header-actions">
+                <button type="button" id="btn-toggle-all-clauses" class="btn-outline-sm" title="Select or deselect all clauses for the Formal Demand Letter">
+                  All Selected
+                </button>
+                <button type="button" id="btn-hero-seal" class="btn-ink-primary">
+                  Seal ECDSA Dossier &amp; Export Demand Letter →
+                </button>
+              </div>
             </div>
             <div id="redline-diff-list" class="redline-list"></div>
           </div>
@@ -313,30 +340,125 @@
         role="tabpanel"
         aria-labelledby="tab-btn-xray"
       >
-        <!-- Visual Network Boundary Pipeline Diagram -->
-        <div class="boundary-diagram" aria-label="Browser-local privacy boundary flow">
-          <div class="pipe-node node-ram">
-            <span class="pipe-step">01 · LOCAL BROWSER RAM</span>
-            <strong>Volatile PII Vault</strong>
-            <span id="pipe-ram-meta" class="pipe-meta">0 tokens locked locally</span>
+        <!-- Animated SVG Privacy Firewall Pipeline -->
+        <div id="firewall-pipeline-card" class="firewall-pipeline-card state-clean" aria-label="Animated browser-local privacy firewall pipeline">
+          <div class="pipeline-head">
+            <div>
+              <span class="sheet-kicker">LIVE BROWSER EGRESS BOUNDARY · ZERO-PII ARCHITECTURE</span>
+              <h2 class="panel-heading">Animated Privacy Firewall Pipeline</h2>
+            </div>
+            <div class="pipeline-head-actions">
+              <span id="pipeline-status-chip" class="verdict-chip chip-forest">0 B PII · ARMED</span>
+              <button type="button" id="btn-redteam-ipi-xray" class="btn-crimson-action">
+                ⚡ Simulate Attack
+              </button>
+            </div>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-node node-guard">
-            <span class="pipe-step">02 · SLY-PII-GUARD FIREWALL</span>
-            <strong>PII Scrub + IPI / BiDi Filter</strong>
-            <span id="pipe-guard-meta" class="pipe-meta">assertNoPiiEgress() verified</span>
+
+          <div class="pipeline-svg-wrap">
+            <svg
+              id="firewall-pipeline-svg"
+              class="firewall-svg"
+              viewBox="0 0 960 168"
+              role="img"
+              aria-label="Data flow from Local RAM Vault through sly-pii-guard Firewall to 0-PII LLM Wire"
+            >
+              <defs>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#92400E" />
+                </marker>
+                <marker id="arrow-forest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#14532D" />
+                </marker>
+                <marker id="arrow-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="#B51F1F" />
+                </marker>
+              </defs>
+
+              <!-- Connectors -->
+              <line class="svg-flow-track" x1="274" y1="84" x2="342" y2="84" />
+              <line id="svg-flow-in" class="svg-flow-in" x1="274" y1="84" x2="338" y2="84" marker-end="url(#arrow-amber)" />
+              <text class="svg-edge-label" x="308" y="68" text-anchor="middle">RAW TEXT</text>
+
+              <line class="svg-flow-track" x1="618" y1="84" x2="686" y2="84" />
+              <line id="svg-flow-out" class="svg-flow-out" x1="618" y1="84" x2="682" y2="84" marker-end="url(#arrow-forest)" />
+              <text class="svg-edge-label svg-edge-safe" x="652" y="68" text-anchor="middle">0 B PII</text>
+
+              <!-- Node 1: Local RAM Vault -->
+              <g class="svg-node svg-node-ram" transform="translate(14, 18)">
+                <rect x="0" y="0" width="260" height="132" rx="4" class="svg-box-ram" />
+                <rect x="0" y="0" width="4" height="132" rx="2" fill="#92400E" />
+                <text x="18" y="28" class="svg-kicker">01 · LOCAL RAM VAULT</text>
+                <text x="18" y="54" class="svg-title">Volatile sly_data Heap</text>
+                <text x="18" y="76" class="svg-sub">SSN, Bank, Name, Address locked</text>
+                <rect x="18" y="92" width="224" height="24" rx="3" class="svg-pill-bg-amber" />
+                <text id="pipe-ram-meta" x="28" y="108" class="svg-meta svg-meta-amber">0 PII tokens locked locally</text>
+              </g>
+
+              <!-- Node 2: sly-pii-guard Firewall -->
+              <g class="svg-node svg-node-guard" transform="translate(344, 14)">
+                <rect x="0" y="0" width="272" height="140" rx="5" class="svg-box-guard" />
+                <rect id="svg-guard-bar" x="0" y="0" width="272" height="4" rx="2" class="svg-guard-bar" />
+                <!-- Pulsing Shield Emblem -->
+                <circle class="svg-pulse-ring" cx="236" cy="38" r="18" />
+                <circle class="svg-pulse-core" cx="236" cy="38" r="11" />
+                <path class="svg-shield-mark" d="M236 31 L242 33.5 V38.5 C242 42 239.4 44.6 236 46 C232.6 44.6 230 42 230 38.5 V33.5 Z" />
+                <text x="18" y="30" class="svg-kicker">02 · SLY-PII-GUARD FIREWALL</text>
+                <text x="18" y="56" class="svg-title">PII + IPI / BiDi Filter</text>
+                <text id="svg-guard-state" x="18" y="78" class="svg-sub-strong">STATUS: 0 B PII · ARMED</text>
+                <rect x="18" y="96" width="236" height="26" rx="3" class="svg-pill-bg-guard" />
+                <text id="pipe-guard-meta" x="28" y="113" class="svg-meta svg-meta-guard">assertNoPiiEgress() · 0 threats</text>
+              </g>
+
+              <!-- Node 3: 0-PII LLM Wire -->
+              <g class="svg-node svg-node-wire" transform="translate(686, 18)">
+                <rect x="0" y="0" width="260" height="132" rx="4" class="svg-box-wire" />
+                <rect x="0" y="0" width="4" height="132" rx="2" fill="#14532D" />
+                <text x="18" y="28" class="svg-kicker svg-kicker-forest">03 · 0-PII LLM WIRE</text>
+                <text x="18" y="54" class="svg-title">0 Bytes PII Authorized</text>
+                <text x="18" y="76" class="svg-sub">Safe for Neuro SAN &amp; Peers</text>
+                <rect x="18" y="92" width="224" height="24" rx="3" class="svg-pill-bg-forest" />
+                <text id="pipe-wire-meta" x="28" y="108" class="svg-meta svg-meta-forest">0 B sanitized JSON · 0 B PII</text>
+              </g>
+            </svg>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-node node-wire">
-            <span class="pipe-step">03 · OUTBOUND WIRE PAYLOAD</span>
-            <strong>0 Bytes PII Authorized</strong>
-            <span id="pipe-wire-meta" class="pipe-meta">Safe for LLM &amp; peers</span>
+        </div>
+
+        <!-- Custom Adversarial Attack Tester -->
+        <div class="panel-card attack-tester-card">
+          <div class="attack-tester-head">
+            <div>
+              <span class="sheet-kicker">INTERACTIVE FIREWALL SANDBOX · BYTE-LEVEL CODE-POINT TELEMETRY</span>
+              <h3 class="card-title">Custom Adversarial Attack Tester</h3>
+            </div>
+            <div class="attack-preset-row" role="group" aria-label="Adversarial attack vector presets">
+              <button type="button" class="btn-outline-sm" data-attack-preset="unicode_tag">
+                Unicode Tag <code>U+E0000</code>
+              </button>
+              <button type="button" class="btn-outline-sm" data-attack-preset="bidi_trojan">
+                BiDi Trojan <code>\u202E</code>
+              </button>
+              <button type="button" class="btn-outline-sm" data-attack-preset="tool_hijack">
+                Tool Hijack
+              </button>
+            </div>
           </div>
-          <div class="pipe-cta">
-            <button type="button" id="btn-redteam-ipi-xray" class="btn-crimson-action">
-              ⚡ Simulate Attack
-            </button>
+
+          <div class="attack-tester-controls">
+            <textarea
+              id="custom-attack-input"
+              rows="2"
+              placeholder="Pick an attack vector above or type any custom prompt-injection, BiDi Trojan, Unicode Tag, or SSN/routing string to inspect live firewall verdicts…"
+              aria-label="Custom adversarial payload to test against sly-pii-guard"
+            ></textarea>
+            <div class="attack-tester-btns">
+              <button type="button" id="btn-run-custom-attack" class="btn-ink-sm">Test Firewall</button>
+              <button type="button" id="btn-inject-custom-lease" class="btn-crimson-outline">Inject Into Lease</button>
+              <button type="button" id="btn-clear-custom-attack" class="btn-ghost-sm">Clear</button>
+            </div>
           </div>
+
+          <div id="custom-attack-verdict" class="attack-verdict-box" hidden></div>
         </div>
 
         <!-- Live Telemetry + Red-Team Intercept Console -->
@@ -395,9 +517,30 @@
               <ol id="ledger-entries" class="ledger-list"></ol>
 
               <div class="ledger-footer">
-                <button type="button" id="btn-export-ecdsa-json" class="btn-outline-sm">
-                  Export Verifiable ECDSA Bundle (.json)
-                </button>
+                <div class="ledger-footer-actions">
+                  <button type="button" id="btn-export-ecdsa-json" class="btn-outline-sm">
+                    Export Verifiable ECDSA Bundle (.json)
+                  </button>
+                  <div
+                    id="receipt-verify-dropzone"
+                    class="verify-dropzone"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Drop or select an exported LeaseLight ECDSA JSON receipt bundle to verify offline"
+                  >
+                    <input
+                      id="receipt-verify-input"
+                      type="file"
+                      accept=".json,application/json"
+                      hidden
+                    />
+                    <button type="button" id="btn-verify-exported-json" class="btn-forest-sm">
+                      Verify Exported Receipt (.json)
+                    </button>
+                    <span class="verify-drop-hint">or drop .json here</span>
+                  </div>
+                </div>
+                <div id="offline-verify-result" class="offline-verify-box" role="status" hidden></div>
               </div>
             </div>
           </div>
@@ -412,6 +555,7 @@
                 </label>
                 <div class="export-actions">
                   <button type="button" id="btn-seal-dossier" class="btn-ink-sm">Seal ECDSA Dossier</button>
+                  <button type="button" id="btn-print-letter" class="btn-outline-sm" title="Print only the Formal Statutory Demand Letter">Print</button>
                   <button type="button" id="btn-export-letter-html" class="btn-outline-sm">.html</button>
                   <button type="button" id="btn-export-letter-md" class="btn-outline-sm">.md</button>
                 </div>

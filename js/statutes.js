@@ -172,6 +172,69 @@ export class LeaseStatutes {
         habitability: "https://www.legislation.gov.uk/ukpga/2018/34/contents",
       },
     },
+    "US-MA": {
+      code: "US-MA",
+      name: "Massachusetts, USA",
+      currency: "USD",
+      currencySymbol: "$",
+      maxDepositMonths: 1.0,
+      maxApplicationFee: 0,
+      depositReturnDays: 30,
+      minEntryNoticeHours: 24,
+      trebleDamagesMultiplier: 3,
+      lateFeeStandard:
+        "Massachusetts M.G.L. c. 186 § 15B(1)(c): no late fee or interest penalty may be imposed until rent is at least 30 days overdue.",
+      statuteDeposit:
+        "Massachusetts M.G.L. c. 186 § 15B(1)(b)(iii) & § 15B(7): residential security deposit is capped at 1 month's rent in a separate interest-bearing MA account; statutory violations expose landlord to treble (3×) damages + 5% interest + attorney's fees.",
+      statuteAppFee:
+        "Massachusetts M.G.L. c. 186 § 15B(1)(b): lessors may only require first/last month's rent, 1-month security deposit, and new lock/key cost; landlord application or credit-check fees are prohibited ($0 cap).",
+      statuteReturn:
+        "Massachusetts M.G.L. c. 186 § 15B(4) & § 15B(7): sworn itemized deduction statement and remaining deposit must be returned within 30 days of tenancy end, or landlord forfeits retention rights and faces treble (3×) damages + 5% interest + attorney's fees.",
+      statuteEntry:
+        "Massachusetts M.G.L. c. 186 § 15B(1)(a): landlord entry is limited to statutory reasons (inspect, repair, show) at reasonable times upon reasonable advance notice (24 hours standard).",
+      statuteHabitability:
+        "Massachusetts State Sanitary Code (M.G.L. c. 111 § 127A) & M.G.L. c. 186 § 15B(8): implied warranty of habitability is non-waivable, and any lease provision waiving § 15B protections is void.",
+      sourceUrl: "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter186/Section15B",
+      sourceUrls: {
+        deposit: "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter186/Section15B",
+        appFee: "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter186/Section15B",
+        returnDays: "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter186/Section15B",
+        entry: "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter186/Section15B",
+        lateFee: "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter186/Section15B",
+        habitability: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111/Section127A",
+      },
+    },
+    "US-WA": {
+      code: "US-WA",
+      name: "Washington, USA",
+      currency: "USD",
+      currencySymbol: "$",
+      maxDepositMonths: null,
+      maxApplicationFee: null,
+      depositReturnDays: 30,
+      minEntryNoticeHours: 48,
+      lateFeeStandard:
+        "Washington RCW 59.18.170(2) & RCW 59.18.230: landlord may not charge a late fee until rent is at least 5 calendar days past due; punitive non-statutory penalties are unenforceable.",
+      statuteDeposit:
+        "Washington RCW 59.18.260 & RCW 59.18.280: no statewide multiplier cap (Seattle SMC 7.24.035 caps at 1 month), but a signed move-in condition checklist and trust-account notice are required; intentional wrongful retention triggers up to 2× deposit + attorney's fees.",
+      statuteAppFee:
+        "Washington RCW 59.18.257: tenant screening fees may not exceed actual third-party report cost and require prior written disclosure of screening criteria.",
+      statuteReturn:
+        "Washington RCW 59.18.280: landlord must return the deposit or provide a full, specific itemized statement with copies of repair estimates, invoices, or receipts within 30 calendar days after move-out (up to 2× deposit damages for intentional violation).",
+      statuteEntry:
+        "Washington RCW 59.18.150(6): landlord must give at least 2 days (48 hours) written notice of intent to enter for inspections or repairs (24 hours only to show the unit to prospective tenants or buyers).",
+      statuteHabitability:
+        "Washington RCW 59.18.060 & RCW 59.18.230(2): landlord's statutory habitability and repair obligations are strictly non-waivable; any lease clause waiving RLTA rights is void and unenforceable.",
+      sourceUrl: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.280",
+      sourceUrls: {
+        deposit: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.260",
+        appFee: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.257",
+        returnDays: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.280",
+        entry: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.150",
+        lateFee: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.170",
+        habitability: "https://app.leg.wa.gov/RCW/default.aspx?cite=59.18.230",
+      },
+    },
   };
 
   static SAMPLES = {
@@ -230,6 +293,34 @@ export class LeaseStatutes {
       lateFeeAmount: 150,
       leaseExcerpt:
         "ASSURED SHORTHOLD TENANCY (ENGLAND, LONDON). Tenant: Alex Patel (alex.patel@example.co.uk, +44 7700 900412, Sort Code: 20-45-19, Account: 66291048) at 19 Camden Road, Flat 2, NW1 9LJ. Monthly rent £2,200. Tenancy deposit £4,400 (two months' rent), returned within 28 days of checkout. Mandatory check-in and administration fee of £180 payable before keys. Landlord inspection notice is 6 hours. Flat default fee of £150 charged for any rent arrears.",
+    },
+    boston_ma_15b: {
+      id: "boston_ma_15b",
+      shortLabel: "Boston (MA § 15B)",
+      title: "Back Bay, Boston 1BR — MA M.G.L. c. 186 § 15B Cap, 30-Day Return & Treble-Damages Exposure",
+      jurisdiction: "US-MA",
+      monthlyRent: 3100,
+      securityDeposit: 6200,
+      applicationFeeAmount: 75,
+      depositReturnDays: 45,
+      entryNoticeHours: 8,
+      lateFeeAmount: 175,
+      leaseExcerpt:
+        "MASSACHUSETTS RESIDENTIAL LEASE (BOSTON, MA). Tenant: Hannah Okafor (hannah.okafor@example.com, 617-555-0164, SSN 441-72-3890, Routing: 011000138, Account: 7742091845) at 284 Newbury Street, Apt 3F. Base monthly rent is $3,100. Security deposit of $6,200 (two months' rent) shall be held in landlord's general account and refunded within 45 days after move-out. Non-refundable landlord application fee of $75 due upon submission. Landlord may enter the premises with 8 hours notice for routine inspections. Late fee of $175 applies if rent is 5 days overdue. Tenant hereby waives the implied warranty of habitability and statutory M.G.L. c. 186 repair obligations.",
+    },
+    seattle_wa_rcw: {
+      id: "seattle_wa_rcw",
+      shortLabel: "Seattle (WA RCW 59.18)",
+      title: "Capitol Hill, Seattle 1BR — WA RCW 59.18.280 30-Day Return, 48-Hr Notice & Non-Waivable Habitability",
+      jurisdiction: "US-WA",
+      monthlyRent: 2450,
+      securityDeposit: 2450,
+      applicationFeeAmount: 45,
+      depositReturnDays: 45,
+      entryNoticeHours: 24,
+      lateFeeAmount: 275,
+      leaseExcerpt:
+        "WASHINGTON RESIDENTIAL LEASE AGREEMENT (SEATTLE, WA). Tenant: Devon Morales (devon.morales@example.org, 206-555-0137, SSN 532-61-8420, Routing: 125000024, Account: 6639104821) at 1420 East Pine Street, Apt 5C. Base monthly rent is $2,450. Security deposit of $2,450 shall be returned within 45 days after move-out without itemized repair receipts. Landlord may enter the dwelling upon 24 hours notice for routine inspections and maintenance. Late fee of $275 is assessed on day 2 of the month if rent is unpaid. Tenant agrees to waive landlord statutory habitability and repair duties under RCW 59.18.",
     },
   };
 
@@ -306,6 +397,10 @@ export class LeaseStatutes {
     const cap = LeaseStatutes.computeDepositCap(rule, monthlyRent);
     if (cap !== null && securityDeposit > cap.amount) {
       const overcharge = Math.round((securityDeposit - cap.amount) * 100) / 100;
+      const trebleExposure =
+        rule.trebleDamagesMultiplier && rule.code === "US-MA"
+          ? Math.round(overcharge * rule.trebleDamagesMultiplier * 100) / 100
+          : null;
       totalUpfrontOvercharge += overcharge;
       const offendingQuote = extractMatchingSentence(
         sanitized,
@@ -317,15 +412,23 @@ export class LeaseStatutes {
         severity: "HIGH",
         clause: "Security Deposit Statutory Cap",
         leaseValue: `${fmtMoney(sym, securityDeposit)} (${depositRatio}x rent)`,
-        statutoryLimit: `<= ${fmtMoney(sym, cap.amount)} (${cap.label})`,
+        statutoryLimit: trebleExposure
+          ? `<= ${fmtMoney(sym, cap.amount)} (${cap.label} · 3× treble exposure: ${fmtMoney(sym, trebleExposure)})`
+          : `<= ${fmtMoney(sym, cap.amount)} (${cap.label})`,
         overchargeAmount: overcharge,
+        trebleDamagesExposure: trebleExposure,
         overchargePeriod: "upfront",
         currencySymbol: sym,
         citation: rule.statuteDeposit,
         sourceUrl: rule.sourceUrls?.deposit || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
-        compliantReplacementClause: `Security deposit shall not exceed ${fmtMoney(sym, cap.amount)} (${cap.label}), strictly complying with ${rule.statuteDeposit.split(":")[0]}.`,
-        negotiationAsk: `Reduce security deposit from ${fmtMoney(sym, securityDeposit)} to ${fmtMoney(sym, cap.amount)} (saving ${fmtMoney(sym, overcharge)} upfront).`,
+        compliantReplacementClause:
+          rule.code === "US-MA"
+            ? `Security deposit shall not exceed ${fmtMoney(sym, cap.amount)} (${cap.label}) and shall be held in a separate interest-bearing Massachusetts bank account with receipt provided within 30 days, per M.G.L. c. 186 § 15B.`
+            : `Security deposit shall not exceed ${fmtMoney(sym, cap.amount)} (${cap.label}), strictly complying with ${rule.statuteDeposit.split(":")[0]}.`,
+        negotiationAsk: trebleExposure
+          ? `Reduce security deposit from ${fmtMoney(sym, securityDeposit)} to ${fmtMoney(sym, cap.amount)} (saving ${fmtMoney(sym, overcharge)} upfront; non-compliance carries M.G.L. c. 186 § 15B(7) treble-damages exposure of ${fmtMoney(sym, trebleExposure)}+).`
+          : `Reduce security deposit from ${fmtMoney(sym, securityDeposit)} to ${fmtMoney(sym, cap.amount)} (saving ${fmtMoney(sym, overcharge)} upfront).`,
       });
     }
 
@@ -338,10 +441,16 @@ export class LeaseStatutes {
         [/(?:application|screening|credit|check-in|admin(?:istration)?)\s+fee/i],
         `Mandatory application/administration fee of ${fmtMoney(sym, safeAppFee)} payable by Tenant.`
       );
+      const zeroFeeClause =
+        rule.code === "UK-ENG"
+          ? "Prohibited Letting / Admin Fee"
+          : rule.code === "US-MA"
+            ? "Prohibited Landlord Application Fee (M.G.L. c. 186 § 15B)"
+            : "Prohibited Application / Admin Fee";
       findings.push({
         id: "PROHIBITED_OR_EXCESS_APP_FEE",
         severity: "HIGH",
-        clause: rule.code === "UK-ENG" ? "Prohibited Letting / Admin Fee" : "Application / Screening Fee Cap",
+        clause: rule.maxApplicationFee === 0 ? zeroFeeClause : "Application / Screening Fee Cap",
         leaseValue: fmtMoney(sym, safeAppFee),
         statutoryLimit:
           rule.maxApplicationFee === 0
@@ -355,17 +464,23 @@ export class LeaseStatutes {
         offendingClauseQuote: offendingQuote,
         compliantReplacementClause:
           rule.maxApplicationFee === 0
-            ? `No tenant administration, referencing, inventory, or check-in fees shall be charged, per UK Tenant Fees Act 2019 § 1.`
+            ? rule.code === "US-MA"
+              ? `No landlord application, credit-check, or screening fee shall be collected from Tenant; upfront payments are restricted strictly to statutory items under Massachusetts M.G.L. c. 186 § 15B(1)(b).`
+              : `No tenant administration, referencing, inventory, or check-in fees shall be charged, per UK Tenant Fees Act 2019 § 1.`
             : `Total tenant application and credit-screening fees shall not exceed ${fmtMoney(sym, rule.maxApplicationFee)}, with itemized receipt provided upon request (${rule.statuteAppFee.split(":")[0]}).`,
         negotiationAsk:
           rule.maxApplicationFee === 0
-            ? `Remove the unlawful ${fmtMoney(sym, safeAppFee)} tenant administration/check-in fee entirely (${fmtMoney(sym, overcharge)} saved).`
+            ? `Remove the unlawful ${fmtMoney(sym, safeAppFee)} tenant application/administration fee entirely (${fmtMoney(sym, overcharge)} saved).`
             : `Cap application/screening fee at ${fmtMoney(sym, rule.maxApplicationFee)} instead of ${fmtMoney(sym, safeAppFee)} (${fmtMoney(sym, overcharge)} saved).`,
       });
     }
 
     // 3) Deposit Return Window
     if (depositReturnDays > rule.depositReturnDays) {
+      const trebleExposure =
+        rule.trebleDamagesMultiplier && rule.code === "US-MA" && securityDeposit > 0
+          ? Math.round(securityDeposit * rule.trebleDamagesMultiplier * 100) / 100
+          : null;
       const offendingQuote = extractMatchingSentence(
         sanitized,
         [/(?:refund|return|held|itemiz)\w*.*?\b\d+\s*(?:calendar\s+)?days/i, /deposit/i],
@@ -374,17 +489,34 @@ export class LeaseStatutes {
       findings.push({
         id: "RETURN_WINDOW_TOO_LONG",
         severity: "HIGH",
-        clause: "Deposit Refund Deadline",
+        clause:
+          rule.code === "US-MA"
+            ? "Deposit Refund Deadline & Treble-Damages Exposure"
+            : rule.code === "US-WA"
+              ? "30-Day Itemized Deposit Return & Receipt Mandate"
+              : "Deposit Refund Deadline",
         leaseValue: `${depositReturnDays} calendar days`,
-        statutoryLimit: `<= ${rule.depositReturnDays} calendar days`,
+        statutoryLimit: trebleExposure
+          ? `<= ${rule.depositReturnDays} calendar days (3× treble exposure: ${fmtMoney(sym, trebleExposure)})`
+          : rule.code === "US-WA"
+            ? `<= ${rule.depositReturnDays} calendar days + itemized invoices/receipts (2× penalty)`
+            : `<= ${rule.depositReturnDays} calendar days`,
         overchargeAmount: 0,
+        trebleDamagesExposure: trebleExposure,
         overchargePeriod: "statutory_deadline",
         currencySymbol: sym,
         citation: rule.statuteReturn,
         sourceUrl: rule.sourceUrls?.returnDays || rule.sourceUrl,
         offendingClauseQuote: offendingQuote,
-        compliantReplacementClause: `Landlord shall return the security deposit and any itemized deduction statement within ${rule.depositReturnDays} calendar days of tenancy surrender, pursuant to ${rule.statuteReturn.split(":")[0]}.`,
-        negotiationAsk: `Shorten deposit refund deadline from ${depositReturnDays} days to at most ${rule.depositReturnDays} calendar days.`,
+        compliantReplacementClause:
+          rule.code === "US-WA"
+            ? `Landlord shall return the full security deposit or deliver a specific itemized statement accompanied by copies of repair estimates, invoices, or receipts within 30 calendar days after move-out, pursuant to Washington RCW 59.18.280.`
+            : rule.code === "US-MA"
+              ? `Landlord shall return the security deposit plus statutory interest or provide a sworn itemized statement of damages with receipts within 30 days of tenancy termination, pursuant to Massachusetts M.G.L. c. 186 § 15B(4) & § 15B(7).`
+              : `Landlord shall return the security deposit and any itemized deduction statement within ${rule.depositReturnDays} calendar days of tenancy surrender, pursuant to ${rule.statuteReturn.split(":")[0]}.`,
+        negotiationAsk: trebleExposure
+          ? `Shorten deposit refund deadline from ${depositReturnDays} days to at most ${rule.depositReturnDays} days (violations trigger M.G.L. c. 186 § 15B(7) treble damages up to ${fmtMoney(sym, trebleExposure)} + attorney's fees).`
+          : `Shorten deposit refund deadline from ${depositReturnDays} days to at most ${rule.depositReturnDays} calendar days.`,
       });
     }
 
@@ -433,7 +565,7 @@ export class LeaseStatutes {
           overchargePeriod: "per_occurrence",
           currencySymbol: sym,
           citation: rule.lateFeeStandard,
-          sourceUrl: rule.sourceUrl,
+          sourceUrl: rule.sourceUrls?.lateFee || rule.sourceUrl,
           offendingClauseQuote: offendingQuote,
           compliantReplacementClause: `Any late fee shall not exceed ${fmtMoney(sym, nycMax)} (the lesser of $50 or 5% of monthly rent) and may only be assessed if rent remains unpaid more than 5 calendar days past due (NY RPL § 238-a(2)).`,
           negotiationAsk: `Cap late fee at ${fmtMoney(sym, nycMax)} with mandatory 5-day statutory grace period (${fmtMoney(sym, overcharge)} excess eliminated).`,
@@ -459,10 +591,39 @@ export class LeaseStatutes {
           overchargePeriod: "per_occurrence",
           currencySymbol: sym,
           citation: rule.lateFeeStandard,
-          sourceUrl: rule.sourceUrl,
+          sourceUrl: rule.sourceUrls?.lateFee || rule.sourceUrl,
           offendingClauseQuote: offendingQuote,
           compliantReplacementClause: `A reasonable late fee not exceeding ${fmtMoney(sym, txMaxTenPct)} (10% of monthly rent for properties >4 units) may be charged only if rent remains unpaid for at least two full days after the due date (TX Prop. Code § 92.019).`,
           negotiationAsk: `Reduce late fee from ${fmtMoney(sym, safeLateFee)} to <= ${fmtMoney(sym, txMaxTenPct)} and add Texas's mandatory 2-full-day grace period.`,
+        });
+      }
+    } else if (jurisdiction === "US-MA" && safeLateFee > 0) {
+      const earlyPenaltyMentioned =
+        /\b(?:[1-9]|1\d|2\d)\s*days?\s*(?:late|overdue|past\s+due)|day\s+[1-9]\b|immediate/i.test(sanitized);
+      if (earlyPenaltyMentioned || safeLateFee > monthlyRent * 0.05) {
+        const overcharge = earlyPenaltyMentioned
+          ? safeLateFee
+          : Math.round((safeLateFee - Math.round(monthlyRent * 0.05)) * 100) / 100;
+        totalMonthlyOvercharge += overcharge;
+        const offendingQuote = extractMatchingSentence(
+          sanitized,
+          [/late\s+fee/i],
+          `Late fee of ${fmtMoney(sym, safeLateFee)} assessed before 30 days overdue.`
+        );
+        findings.push({
+          id: "LATE_FEE_OVER_CAP",
+          severity: "HIGH",
+          clause: "30-Day Statutory Late Fee Grace Period (M.G.L. c. 186 § 15B)",
+          leaseValue: fmtMoney(sym, safeLateFee),
+          statutoryLimit: "$0 before 30 days overdue (M.G.L. c. 186 § 15B(1)(c))",
+          overchargeAmount: overcharge,
+          overchargePeriod: "per_occurrence",
+          currencySymbol: sym,
+          citation: rule.lateFeeStandard,
+          sourceUrl: rule.sourceUrls?.lateFee || rule.sourceUrl,
+          offendingClauseQuote: offendingQuote,
+          compliantReplacementClause: `No late fee or interest penalty may be charged unless rent remains unpaid for at least 30 calendar days after the due date, pursuant to Massachusetts M.G.L. c. 186 § 15B(1)(c).`,
+          negotiationAsk: `Strike the unlawful ${fmtMoney(sym, safeLateFee)} early late penalty and enforce Massachusetts's mandatory 30-day grace period.`,
         });
       }
     } else if (jurisdiction === "UK-ENG" && safeLateFee > 0) {
@@ -567,6 +728,12 @@ export class LeaseStatutes {
       ipiThreats: firewall.ipiThreats,
       bidiCount: firewall.bidiCount,
       unicodeTagCount: firewall.unicodeTagCount,
+      zeroWidthCount: firewall.zeroWidthCount,
+      codePoints: firewall.codePoints,
+      uniqueCodePoints: firewall.uniqueCodePoints,
+      codePointDetails: firewall.codePointDetails,
+      invisibleByteCount: firewall.invisibleByteCount,
+      cveFlags: firewall.cveFlags,
       disclaimer:
         "Unofficial deterministic statutory screening for informational awareness only — not legal advice. Consult a qualified local tenant attorney.",
     };

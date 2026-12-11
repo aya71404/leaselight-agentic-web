@@ -129,6 +129,53 @@ function decodePdfHexString(hexRaw) {
 }
 
 /**
+ * Locate the matching isolated `ET` operator for a `BT` text block while skipping
+ * over PDF literal strings `(...)` and hex strings `<...>` so words like
+ * `MASSACHUSETTS` or `STREET` inside text strings never prematurely terminate the block.
+ */
+function findMatchingEt(text, fromIndex) {
+  let i = fromIndex;
+  const len = text.length;
+  while (i < len) {
+    const ch = text[i];
+    if (ch === "(") {
+      let depth = 0;
+      i += 1;
+      while (i < len) {
+        if (text[i] === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        if (text[i] === "(") depth += 1;
+        else if (text[i] === ")") {
+          if (depth === 0) {
+            i += 1;
+            break;
+          }
+          depth -= 1;
+        }
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "<" && text[i + 1] !== "<") {
+      const end = text.indexOf(">", i + 1);
+      i = end === -1 ? len : end + 1;
+      continue;
+    }
+    if (ch === "E" && text[i + 1] === "T") {
+      const prevCh = i > 0 ? text[i - 1] : " ";
+      const nextCh = text[i + 2] || " ";
+      if (/[\s\r\n)\]>]/.test(prevCh) && /[\s\r\n(\[<\/]/.test(nextCh)) {
+        return i;
+      }
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+/**
  * Extract readable text tokens from a decoded PDF content stream string.
  */
 export function extractTextFromContentStream(streamText) {
@@ -146,7 +193,7 @@ export function extractTextFromContentStream(streamText) {
       cursor = btStart + 2;
       continue;
     }
-    const etEnd = text.indexOf("ET", btStart + 2);
+    const etEnd = findMatchingEt(text, btStart + 2);
     if (etEnd === -1) break;
 
     const block = text.slice(btStart + 2, etEnd);
@@ -400,6 +447,10 @@ export function extractLeaseSignals(rawText) {
     jurisdiction = "US-NYC";
   } else if (/\b(?:texas|austin|dallas|houston|san antonio|tx\s+prop|92\.103|92\.019)\b/i.test(text)) {
     jurisdiction = "US-TX";
+  } else if (/\b(?:massachusetts|boston|cambridge|somerville|brookline|back bay|m\.?g\.?l\.?|c\.?\s*186\s*§?\s*15b|186\s+§?\s*15b)\b/i.test(text)) {
+    jurisdiction = "US-MA";
+  } else if (/\b(?:washington|seattle|bellevue|tacoma|spokane|capitol hill|rcw\s*59\.18)\b/i.test(text)) {
+    jurisdiction = "US-WA";
   } else if (/\b(?:england|london|uk|united kingdom|camden|manchester|tenant fees act|£|gbp|shorthold)\b/i.test(text)) {
     jurisdiction = "UK-ENG";
   }
@@ -432,4 +483,122 @@ export function extractLeaseSignals(rawText) {
     lateFeeAmount: parseMoney(lateFeeMatch?.[1]),
     applicationFeeAmount: parseMoney(appFeeMatch?.[1]),
   };
+}
+
+function toPdfLatin1String(text) {
+  return String(text || "")
+    .replace(/[\u2014\u2013]/g, "-")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u00D7/g, "x")
+    .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, " ");
+}
+
+function escapePdfLiteral(str) {
+  return toPdfLatin1String(str)
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function latin1ToBytes(str) {
+  const out = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i += 1) {
+    out[i] = str.charCodeAt(i) & 0xff;
+  }
+  return out;
+}
+
+function wrapLines(text, maxChars = 84) {
+  const words = toPdfLatin1String(text).replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    if (!current) {
+      current = word;
+    } else if (current.length + 1 + word.length <= maxChars) {
+      current += ` ${word}`;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+/**
+ * Synthesizes a valid standards-compliant binary `%PDF-1.4` byte buffer in browser RAM
+ * from a lease sample or custom lease terms object (complete with Helvetica font,
+ * wrapped BT/ET content streams, accurate xref byte-offset table, trailer, and %%EOF).
+ * Zero network calls — ideal for 1-click live binary PDF extraction verification.
+ */
+export function buildSamplePdfBytes(sample = {}) {
+  const title = sample.title || "Residential Lease Agreement (Synthesized %PDF-1.4)";
+  const body =
+    sample.leaseExcerpt ||
+    `RESIDENTIAL LEASE AGREEMENT (${sample.jurisdiction || "US-CA"}). Monthly rent is $${sample.monthlyRent || 3000}. Security deposit of $${sample.securityDeposit || 6000} shall be refunded within ${sample.depositReturnDays || 45} days after move-out.`;
+
+  const titleLines = wrapLines(title, 64);
+  const bodyLines = wrapLines(body, 84);
+
+  const streamParts = [];
+  // Title text object
+  let y = 748;
+  streamParts.push("BT");
+  streamParts.push("/F1 13 Tf");
+  streamParts.push(`54 ${y} Td`);
+  titleLines.forEach((line, idx) => {
+    if (idx > 0) streamParts.push("0 -17 Td");
+    streamParts.push(`(${escapePdfLiteral(line)}) Tj`);
+  });
+  streamParts.push("ET");
+
+  // Body text object (uses Td line stepping so wrapped sentences stay intact on extraction)
+  y = 748 - titleLines.length * 17 - 18;
+  streamParts.push("BT");
+  streamParts.push("/F1 10.5 Tf");
+  streamParts.push(`54 ${y} Td`);
+  bodyLines.forEach((line, idx) => {
+    if (idx > 0) streamParts.push("0 -15 Td");
+    streamParts.push(`(${escapePdfLiteral(line)}) Tj`);
+  });
+  streamParts.push("ET");
+
+  const contentStream = `${streamParts.join("\n")}\n`;
+  const contentByteLen = latin1ToBytes(contentStream).length;
+
+  const objects = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+    "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+    `5 0 obj\n<< /Length ${contentByteLen} >>\nstream\n${contentStream}endstream\nendobj\n`,
+  ];
+
+  // Binary %PDF-1.4 header with high-bit binary comment line per PDF 1.4 §3.4.1
+  let doc = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+  const offsets = [0];
+  for (const obj of objects) {
+    offsets.push(doc.length);
+    doc += obj;
+  }
+
+  const xrefOffset = doc.length;
+  doc += `xref\n0 ${objects.length + 1}\n`;
+  doc += "0000000000 65535 f \n";
+  for (let i = 1; i < offsets.length; i += 1) {
+    doc += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  doc += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+
+  return latin1ToBytes(doc);
+}
+
+/**
+ * Synthesizes a valid binary `%PDF-1.4` Blob strictly in browser RAM.
+ */
+export function generateSamplePdfBlob(sample = {}) {
+  const bytes = buildSamplePdfBytes(sample);
+  return new Blob([bytes], { type: "application/pdf" });
 }

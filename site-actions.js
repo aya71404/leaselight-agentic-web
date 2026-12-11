@@ -39,7 +39,7 @@ class SiteActions {
           jurisdiction: {
             type: "string",
             enum: LeaseStatutes.jurisdictionCodes(),
-            description: "Jurisdiction code: US-CA, US-NYC, US-TX, or UK-ENG.",
+            description: "Jurisdiction code: US-CA, US-NYC, US-TX, US-MA, US-WA, or UK-ENG.",
           },
           monthlyRent: { type: "number", minimum: 1, maximum: 500000 },
           securityDeposit: { type: "number", minimum: 0, maximum: 2000000 },
@@ -67,7 +67,7 @@ class SiteActions {
     return {
       name: "load_sample_lease",
       description:
-        "Load one of the built-in residential lease test scenarios (sf_overcharge, nyc_hstpa, tx_austin, or london_tfa) into the workbench, scrub PII and IPI locally, and run the deterministic statutory check. Reversible change. Call only when the visitor asks.",
+        "Load one of the built-in residential lease test scenarios (sf_overcharge, nyc_hstpa, tx_austin, london_tfa, boston_ma_15b, or seattle_wa_rcw) into the workbench, scrub PII and IPI locally, and run the deterministic statutory check. Reversible change. Call only when the visitor asks.",
       effect: "write",
       inputSchema: {
         type: "object",

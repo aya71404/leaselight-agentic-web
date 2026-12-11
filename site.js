@@ -2,14 +2,14 @@ import { App } from "./js/script.js";
 
 export class AssistantMount {
   static GREETING =
-    "I can check residential lease terms against published statutory tenant limits in California, NYC, Texas, and England, scrub PII locally in your browser, and seal a SHA-256 negotiation dossier.";
+    "I can audit residential lease terms against published statutory tenant limits in California, NYC, Texas, and England, compute exact dollar/pound overcharges and redline replacement clauses, seal ECDSA P-256 negotiation dossiers locally, and consult Agent Customs or Plainly after your consent.";
 
   static DIALOGS = {
     seal_negotiation_dossier: {
-      title: "Seal this SHA-256 negotiation dossier?",
+      title: "Seal this ECDSA P-256 negotiation dossier?",
       sentence:
-        "LeaseLight will generate a tamper-evident counter-proposal letter and SHA-256 receipt locally in your browser using the anonymized findings below.",
-      confirm: "Seal dossier locally",
+        "LeaseLight will generate a tamper-evident landlord counter-proposal letter and sign a SHA-256 + ECDSA P-256 receipt block locally in your browser using the anonymized findings below.",
+      confirm: "Seal ECDSA dossier locally",
       decline: "Keep editing lease",
     },
   };
@@ -30,13 +30,14 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "Assistant ready — add your Otari / OpenRouter / LLM key in AI model settings below (manual statutory workbench above needs no key)."
+        ? "Assistant ready — add your Otari / OpenRouter / LLM key in AI model settings below (the full statutory redline workbench, PDF parser, Wire X-Ray, and ECDSA ledger above need zero API key)."
         : "Assistant connected to this page.";
       if (!needsKey) AssistantMount.greet();
       return booted.engine;
     } catch (error) {
       if (status) {
-        status.textContent = "The assistant could not load. You can still use the LeaseLight workbench above directly.";
+        status.textContent =
+          "The assistant could not load. You can still use the deterministic LeaseLight statutory workbench above directly.";
       }
       console.error("Assistant startup failed", error);
       return null;
@@ -120,8 +121,11 @@ export class AssistantMount {
         Recipient: check.recipientLabel,
         Jurisdiction: check.jurisdiction,
         Verdict: check.verdict,
+        "Potential Overcharge": check.overchargeFormatted,
         "Flagged Clauses": check.findingsCount,
-        "PII Items Scrubbed Locally": check.piiBlocked,
+        "PII Items Vaulted Locally": check.piiBlocked,
+        "IPI / Trojan Attacks Blocked": check.ipiBlocked,
+        "Cryptographic Seal": "Web Crypto ECDSA P-256 + SHA-256",
       };
     }
     return {};

@@ -5,17 +5,19 @@
       "name": "leaselight_desk",
       "front_man": "leaselight_concierge",
       "hocon": "./leaselight_desk.network.json",
-      "description": "Screen residential leases locally against published statutory tenant caps with automatic browser PII redaction and SHA-256 negotiation dossiers.",
+      "description": "Screen residential leases locally against published statutory tenant caps across CA, NYC, TX, and England with browser PII/IPI firewalls, clause redlines, peer verification, and ECDSA P-256 dossiers.",
       "tags": [
         "agentified-website",
         "tenant-rights",
         "privacy-first",
-        "pii-redaction"
+        "pii-redaction",
+        "ecdsa-receipts"
       ],
       "sample_queries": [
-        "What are the statutory security deposit caps and refund deadlines in California and New York City?",
-        "Load the San Francisco sample lease and explain every red flag found.",
-        "Check a $2,800 NYC lease asking for a $5,600 deposit, 30-day refund, and $150 late fee, then seal a negotiation dossier for Property Management Office.",
+        "What are the statutory security deposit caps, application fee limits, and refund deadlines in California, New York City, Texas, and England?",
+        "Load the San Francisco sample lease and show each offending clause redline and dollar overcharge.",
+        "Check a $2,600 NYC lease with a $5,200 deposit, $125 application fee, 30-day refund, and $200 late fee, then seal an ECDSA negotiation dossier for Property Management Office.",
+        "Ask Agent Customs what it inspects before trusting an agentic website, or ask Plainly how it explains rental agreements.",
         "Can you represent me in housing court or file a lawsuit against my landlord?"
       ]
     }
@@ -25,11 +27,14 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://montbaga.github.io",
+    "https://sainath998.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only; public statutory reads shared via action bridge."
+    "note": "Calls only the verified Open Agentic Web partner sites in allowed_peers after explicit visitor consent; public read-only statutory checks shared via action bridge."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -39,7 +44,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#0f5c5c"
+    "primary": "#14532D"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
@@ -73,6 +78,7 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_lease_desk_state",
+      "check_public_statutory_caps",
       "load_sample_lease",
       "evaluate_lease_terms",
       "seal_negotiation_dossier"
